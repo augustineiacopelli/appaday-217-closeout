@@ -1016,7 +1016,7 @@ function renderDash() {
   h += '<div class="card"><h2>By disposition</h2><table class="t"><thead><tr><th>Disposition</th><th class="n">Lines</th><th class="n">Pieces</th></tr></thead><tbody>' +
     disps().concat([{ code: '' }]).filter(function (x) { return byD[x.code]; }).map(function (x) { return '<tr><td>' + esc(x.code ? dispLabel(x.code) : 'Not set') + '</td><td class="n">' + byD[x.code].n + '</td><td class="n">' + byD[x.code].q + '</td></tr>'; }).join('') +
     (lines ? '' : '<tr><td colspan="3" class="muted">No items yet.</td></tr>') + '</tbody></table></div>';
-  h += '<div class="card"><h2>By room</h2><table class="t"><thead><tr><th>Room</th><th class="n">Items</th><th class="n">Review</th><th class="n">Moved</th></tr></thead><tbody>' +
+  h += '<div class="card"><div class="row between" style="margin-bottom:.5rem"><h2 style="margin:0">By room</h2><button class="icon-btn" data-act="addRoomsSheet" aria-label="Add rooms" title="Add rooms" style="font-size:1.6rem;line-height:1">+</button></div><table class="t"><thead><tr><th>Room</th><th class="n">Items</th><th class="n">Review</th><th class="n">Moved</th></tr></thead><tbody>' +
     rs.map(function (r) {
       var ri = its.filter(function (i) { return i.roomUid === r.uid; });
       return '<tr><td><a href="#" data-act="openRoom" data-uid="' + r.uid + '">' + esc(roomLabel(r.uid)) + '</a>' + (r.status === 'done' ? ' <span class="pill ok">done</span>' : '') + '</td><td class="n">' + ri.length + '</td><td class="n">' + ri.filter(needsReview).length + '</td><td class="n">' + pct(ri.filter(function (i) { return statusIdx(i) >= 3; }).length, ri.length) + '%</td></tr>';
@@ -1026,12 +1026,8 @@ function renderDash() {
 
 function renderRooms() {
   var rs = rooms(), its = items(), h = '', lastB = null;
-  var blds = {}; rs.forEach(function (r) { if (r.building) blds[r.building] = 1; });
-  h += '<div class="card"><h2>Add rooms</h2><p class="small muted">One room per line. Use Building | Room to set the building on each line, or pick a building below for plain room names.</p>' +
-    '<label class="lbl" for="addBldg">Building</label><input type="text" id="addBldg" list="bldgList" placeholder="For example Old Town Hall"><datalist id="bldgList">' + Object.keys(blds).map(function (b) { return '<option value="' + esc(b) + '">'; }).join('') + '</datalist>' +
-    '<label class="lbl" for="addRooms">Rooms</label><textarea id="addRooms" placeholder="Room 114, Chem lab&#10;Room 116&#10;Annex | Storage B"></textarea>' +
-    '<div class="row" style="margin-top:.5rem"><button class="btn primary" data-act="addRooms">Add rooms</button></div></div>';
-  if (!rs.length) return h + '<div class="empty">No rooms yet.</div>';
+  if (rs.length) h += '<div class="row between" style="margin-bottom:.4rem"><h2 style="font-size:1.15rem">' + plural(rs.length, 'room') + '</h2><button class="btn primary" data-act="addRoomsSheet">+ Add rooms</button></div>';
+  if (!rs.length) return addRoomsForm('addBldg', 'addRooms') + '<div class="row" style="margin-top:.5rem"><button class="btn primary" data-act="addRooms">Add rooms</button></div></div>';
   rs.forEach(function (r) {
     if (r.building !== lastB) { h += '<div class="bldg">' + esc(r.building || 'No building') + '</div>'; lastB = r.building; }
     var ri = its.filter(function (i) { return i.roomUid === r.uid; }), rv = ri.filter(needsReview).length;
@@ -1040,6 +1036,34 @@ function renderRooms() {
       '<button class="btn' + (r.status === 'done' ? ' primary' : '') + '" data-act="roomDone" data-uid="' + r.uid + '" aria-pressed="' + (r.status === 'done') + '">' + (r.status === 'done' ? 'Done' : 'Mark done') + '</button></div>';
   });
   return h;
+}
+function addRoomsForm(bId, rId) {
+  var blds = {}; rooms().forEach(function (r) { if (r.building) blds[r.building] = 1; });
+  return '<div class="card"><h2>Add rooms</h2><p class="small muted">One room per line. Use Building | Room to set the building on each line, or pick a building below for plain room names.</p>' +
+    '<label class="lbl" for="' + bId + '">Building</label><input type="text" id="' + bId + '" list="' + bId + 'List" placeholder="For example Old Town Hall"><datalist id="' + bId + 'List">' + Object.keys(blds).map(function (b) { return '<option value="' + esc(b) + '">'; }).join('') + '</datalist>' +
+    '<label class="lbl" for="' + rId + '">Rooms</label><textarea id="' + rId + '" placeholder="Room 114, Chem lab&#10;Room 116&#10;Annex | Storage B"></textarea>';
+}
+function addRoomLines(bl, text) {
+  var n = 0, base = rooms().length;
+  String(text || '').split(/\r?\n/).forEach(function (ln) {
+    ln = ln.trim(); if (!ln) return; var b2 = bl, nm = ln;
+    if (ln.indexOf('|') >= 0) { var parts = ln.split('|'); b2 = parts[0].trim(); nm = parts.slice(1).join('|').trim(); }
+    if (!nm) return;
+    var rr = touch({ uid: C.uid(), projectUid: S.set.project, building: b2, name: nm, floor: '', sort: base + n, status: 'open', deletedAt: 0 });
+    S.doc.rooms[rr.uid] = rr; n++;
+  });
+  return n;
+}
+function openAddRooms() {
+  var sh = openSheet('Add rooms', addRoomsForm('arBldg', 'arRooms').replace('<div class="card"><h2>Add rooms</h2>', '<div>') + '</div>',
+    '<button class="btn primary" data-ok>Add rooms</button><button class="btn" data-close>Cancel</button>');
+  var last = rooms().slice(-1)[0]; if (last && last.building) $('#arBldg', sh.el).value = last.building;
+  setTimeout(function () { $('#arRooms', sh.el).focus(); }, 60);
+  sh.el.querySelector('[data-ok]').onclick = function () {
+    var n = addRoomLines($('#arBldg', sh.el).value.trim(), $('#arRooms', sh.el).value);
+    if (!n) { toast('Type at least one room name.'); return; }
+    sh.close(); toast(plural(n, 'room') + ' added'); changed();
+  };
 }
 function renderRoom() {
   var r = room(S.roomUid), ri = roomItems(r.uid).sort(function (a, b) { return b.loggedAt - a.loggedAt; });
@@ -2113,17 +2137,11 @@ function act(b) {
   else if (a === 'roomsBack') { S.roomUid = null; render(); }
   else if (a === 'roomDone') { var r = S.doc.rooms[u]; r.status = r.status === 'done' ? 'open' : 'done'; touch(r); changed(); }
   else if (a === 'addRooms') {
-    var bl = $('#addBldg').value.trim(), lines = $('#addRooms').value.split(/\r?\n/), n = 0, base = rooms().length;
-    lines.forEach(function (ln) {
-      ln = ln.trim(); if (!ln) return; var b2 = bl, nm = ln;
-      if (ln.indexOf('|') >= 0) { var parts = ln.split('|'); b2 = parts[0].trim(); nm = parts.slice(1).join('|').trim(); }
-      if (!nm) return;
-      var rr = touch({ uid: C.uid(), projectUid: S.set.project, building: b2, name: nm, floor: '', sort: base + n, status: 'open', deletedAt: 0 });
-      S.doc.rooms[rr.uid] = rr; n++;
-    });
+    var n = addRoomLines($('#addBldg').value.trim(), $('#addRooms').value);
     if (!n) { toast('Type at least one room name.'); return; }
     toast(plural(n, 'room') + ' added'); changed();
   }
+  else if (a === 'addRoomsSheet') openAddRooms();
   else if (a === 'editRoom') editRoom(u);
   else if (a === 'capture') startCapture(u);
   else if (a === 'addItem') { if (!rooms().length && !S.roomUid) { /* allow roomless */ } openEditor(null, newItem({ roomUid: u || S.roomUid || '' })); }
