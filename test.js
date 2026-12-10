@@ -213,4 +213,18 @@ t('countdown days', () => {
   assert.strictEqual(C.daysUntil('', new Date()), null);
 });
 
+t('QR encoder picks versions and draws finder patterns', () => {
+  assert.strictEqual(C.qrEncode('hi').version, 1);
+  assert.strictEqual(C.qrEncode('x'.repeat(14)).version, 1);
+  assert.strictEqual(C.qrEncode('x'.repeat(15)).version, 2);
+  assert.strictEqual(C.qrEncode('x'.repeat(213)).version, 10);
+  assert.strictEqual(C.qrEncode('x'.repeat(214)), null);
+  const q = C.qrEncode('https://script.google.com/macros/s/ABC/exec#pass=closeout-team-pass');
+  assert.strictEqual(q.size, 17 + 4 * q.version);
+  const row0 = q.modules[0].slice(0, 7).map((b) => (b ? 1 : 0)).join(''), row1 = q.modules[1].slice(0, 7).map((b) => (b ? 1 : 0)).join('');
+  assert.strictEqual(row0, '1111111'); assert.strictEqual(row1, '1000001');
+  assert.strictEqual(q.modules[q.size - 8][8], true, 'dark module');
+  assert(/<svg/.test(C.qrSvg('hello')));
+});
+
 console.log('\n' + passed + ' tests passed');
