@@ -1777,7 +1777,8 @@ function openSettings() {
     '<div class="grid2"><div><label class="lbl" for="stTier">Model</label><select id="stTier"><option value="sonnet" data-model-tier="sonnet" data-note="fast, recommended"' + (S.set.tier !== 'opus' ? ' selected' : '') + '>Standard</option><option value="opus" data-model-tier="opus" data-note="sharpest, slower"' + (S.set.tier === 'opus' ? ' selected' : '') + '>Sharpest</option></select></div>' +
     '<div><label class="check" style="margin-top:1.4rem"><input type="checkbox" id="stIT"' + (S.set.autoIT ? ' checked' : '') + '>Flag IT gear as Data Erased: needed</label></div></div></div>' +
     '<div class="sec"><h3>Team sync</h3><p class="small muted">Uses the AppADay Sync Apps Script web app. The passphrase should be the one made for Closeout, so teammates only reach this app.</p>' +
-    '<label class="lbl" for="stUrl">Sync URL</label><input type="url" id="stUrl" value="' + esc(S.set.syncUrl) + '" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">' +
+    '<label class="lbl" for="stUrl">Sync URL</label><div class="inl"><input type="url" id="stUrl" value="' + esc(S.set.syncUrl) + '" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><button class="btn" type="button" id="stQr">Scan QR</button></div>' +
+    '<p class="small muted" style="margin:.2rem 0 0">Scan a QR code of the sync URL. A code that also carries the passphrase (see the README) fills both.</p>' +
     '<label class="lbl" for="stPass">Passphrase</label><div class="inl"><input type="password" id="stPass" value="' + esc(S.set.syncPass) + '" autocomplete="off"><button class="btn" type="button" id="stShow">Show</button></div>' +
     '<div class="row" style="margin-top:.5rem"><button class="btn primary" type="button" id="stSync">Save and sync now</button><span class="small muted" id="stSyncMsg">' + esc(Sync.describe()) + '</span></div>' +
     '<p class="small ' + (size > 10485760 ? '' : 'muted') + '" style="' + (size > 10485760 ? 'color:var(--bad);font-weight:700' : '') + '">Synced file is about ' + fmtBytes(size) + (size > 10485760 ? '. That is large; consider deleting old projects or removing thumbnails.' : '.') + '</p></div>' +
@@ -1818,6 +1819,15 @@ function openSettings() {
     else if (t.id === 'stDAdd') { dl.push({ code: '', label: '', group: 'disposal' }); drawD(); }
     else if (t.id === 'stDWsu') { dl = C.wsuDispositions(); drawD(); }
     else if (t.id === 'stDGen') { dl = C.genericDispositions(); drawD(); }
+    else if (t.id === 'stQr') {
+      openScan(function (code, close, show) {
+        var r = parseSyncCode(code);
+        if (!r) { show('<p>That code is not a sync web address. It read: <span class="mono">' + esc(code.slice(0, 80)) + '</span></p><button class="btn" id="qrAgain">Scan again</button>'); $('#qrAgain').onclick = function () { close(); t.click(); }; return; }
+        close(); $('#stUrl', el).value = r.url; if (r.pass) $('#stPass', el).value = r.pass;
+        toast(r.pass ? 'Sync URL and passphrase filled. Tap Save and sync now.' : 'Sync URL filled. Enter the passphrase, then Save and sync now.', 4500);
+        if (!r.pass) $('#stPass', el).focus();
+      });
+    }
     else if (t.id === 'stShow') { var pi = $('#stPass', el); pi.type = pi.type === 'password' ? 'text' : 'password'; t.textContent = pi.type === 'password' ? 'Show' : 'Hide'; }
     else if (t.id === 'stSync') { if (saveAll()) { $('#stSyncMsg', el).textContent = 'Syncing...'; Sync.run().then(function () { var m = $('#stSyncMsg', el); if (m) m.textContent = Sync.describe(); }); } }
     else if (t.id === 'stBack') download('closeout-backup-' + todayStr() + '.json', JSON.stringify({ app: 'appaday-217-closeout', exportedAt: new Date().toISOString(), data: C.stripLocal(S.doc) }), 'application/json');
@@ -1842,6 +1852,19 @@ function openSettings() {
     };
     r.readAsText(f);
   };
+}
+
+// A sync QR code holds the /exec URL, optionally with #pass=PASSPHRASE on the end,
+// or JSON {"url":"...","pass":"..."}. Returns {url, pass} or null.
+function parseSyncCode(code) {
+  var t = String(code || '').trim(), url = '', pass = '';
+  if (t.charAt(0) === '{') { try { var o = JSON.parse(t); url = String(o.url || ''); pass = String(o.pass || ''); } catch (e) { return null; } }
+  else {
+    var h = t.indexOf('#'); url = h >= 0 ? t.slice(0, h) : t;
+    if (h >= 0) { var m = t.slice(h + 1).match(/(?:^|&)pass=([^&]*)/); if (m) { try { pass = decodeURIComponent(m[1]); } catch (e) { pass = m[1]; } } }
+  }
+  if (!/^https:\/\/[^\s]+$/i.test(url)) return null;
+  return { url: url, pass: pass };
 }
 
 /* ---------- sync ---------- */

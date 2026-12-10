@@ -61,6 +61,8 @@ The backend file in this repo, `AppsScript-Code.gs`, adds two backward-compatibl
 5. Check: open `YOUR_EXEC_URL?app=217&pass=YOUR_217_PASSPHRASE&head=1` in a browser. You should see `{"rev":0,"updatedAt":""}`. Adding `&head=1` with app 163 and the 217 passphrase should say unauthorized.
 6. In Closeout, Settings > Team sync: paste the /exec URL and the 217 passphrase, tap Save and sync now.
 
+**Scan to join.** Settings > Team sync has a Scan QR button beside the URL. Make a QR code (any free QR generator) of either the plain /exec URL, or the URL with the passphrase on the end like `https://script.google.com/macros/s/.../exec#pass=YOUR_217_PASSPHRASE`, which fills both fields at once. The `#pass=` part never leaves the phone; the app only uses it to fill the field. Treat a QR that carries the passphrase like the passphrase itself.
+
 Give coworkers the URL and the 217 passphrase only. The master passphrase stays yours. Copy the same `AppsScript-Code.gs` into the app 163 repo when convenient so both repos hold the current version. If you move to the home server (`sync-server.js` in the 163 repo), it needs the same two additions.
 
 ## Privacy
