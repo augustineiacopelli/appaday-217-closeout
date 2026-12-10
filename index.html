@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="https://augustineiacopelli.github.io/appaday/icons/217.png">
+<meta name="apple-mobile-web-app-title" content="Closeout">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="https://augustineiacopelli.github.io/appaday/manifests/217.webmanifest">
+<script src="https://augustineiacopelli.github.io/appaday/save.js" defer></script>
+<script src="https://augustineiacopelli.github.io/appaday/models.js"></script>
+<script src="https://augustineiacopelli.github.io/appaday/keys.js" data-app="217" data-accent="#C8401A" defer></script>
+<title>Closeout | AppADay 217</title>
+<meta name="description" content="Log every asset in a facility that is closing, mostly from AI room photos, then print signed transfer lists, Property Control style disposal lists, room inventories and Code 128 barcode labels. Team sync, tag scanning, CSV export.">
+<meta name="theme-color" content="#C8401A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F3EE; --surface:#FFFFFF; --surface2:#FBF9F6; --line:#E2DCD2; --line2:#CFC7BA;
+  --text:#1F2A33; --muted:#5B6670; --accent:#C8401A; --accent-dark:#A23313; --accent-soft:#FBE9E3;
+  --amber:#FFF3CD; --amber-line:#B7791F; --amber-text:#7A4E0E;
+  --ok:#2F7D4F; --ok-soft:#E3F2E8; --bad:#B42318; --bad-soft:#FDECEA;
+  --sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --tabh:64px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent-dark)}
+h1,h2,h3{margin:0;line-height:1.2}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.hide{display:none!important}
+.wrap{width:100%;max-width:980px;margin:0 auto;padding:0 .9rem}
+
+header.top{position:sticky;top:0;z-index:30;background:rgba(246,243,238,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.hrow{display:flex;align-items:center;gap:.4rem;min-height:56px}
+.back{color:var(--muted);text-decoration:none;font-size:.85rem;min-height:44px;display:inline-flex;align-items:center;padding-right:.2rem;white-space:nowrap}
+.brand{font-weight:700;font-size:1.3rem;letter-spacing:.01em;white-space:nowrap}
+.brand b{color:var(--accent)}
+.grow{flex:1;min-width:0}
+.projsel{min-height:44px;max-width:100%;border:1px solid var(--line2);border-radius:10px;background:var(--surface);padding:0 .6rem;font-weight:600}
+.hrow2{padding-bottom:.5rem;display:flex;gap:.4rem}
+.hrow2 .projsel{flex:1}
+@media(min-width:720px){.hrow2{display:none}}
+@media(max-width:719px){.hrow .projsel{display:none}}
+.icon-btn{min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);display:inline-grid;place-items:center;padding:0 .55rem;gap:.3rem;font-weight:600}
+.icon-btn:hover{border-color:var(--accent)}
+.icon-btn svg{width:22px;height:22px}
+.with-label{display:inline-flex;align-items:center}
+.syncdot{width:14px;height:14px;border-radius:50%;background:#B8B2A8;display:inline-block}
+.syncdot.ok{background:var(--ok)} .syncdot.pending{background:#E0A526} .syncdot.err{background:var(--bad)} .syncdot.busy{background:#E0A526;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.syncdot.busy{animation:none}}
+
+main{flex:1;padding:1rem 0 calc(var(--tabh) + 1.5rem + env(safe-area-inset-bottom))}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:1rem 0 calc(var(--tabh) + 1rem + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{display:flex;width:100%;max-width:640px}
+nav.tabs button{flex:1;min-height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.78rem;font-weight:600;color:var(--muted);position:relative}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+nav.tabs .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--amber-line);color:#fff;border-radius:10px;font-size:.68rem;padding:0 5px;min-width:18px;line-height:18px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:.9rem}
+.card h2{font-size:1.15rem;margin-bottom:.5rem}
+.card h3{font-size:1rem;margin:.6rem 0 .4rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.btn{min-height:44px;padding:.45rem 1rem;border-radius:10px;border:1px solid var(--line2);background:var(--surface);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.danger{color:var(--bad);border-color:#E7B4AE}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.big{min-height:64px;font-size:1.05rem;flex:1;min-width:150px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:20px;height:20px}
+label.lbl{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin:.55rem 0 .2rem}
+input[type=text],input[type=search],input[type=number],input[type=date],input[type=email],input[type=url],input[type=password],select,textarea{width:100%;min-height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);padding:.45rem .65rem}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 .7rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 .7rem}
+.grid2>*,.grid3>*{min-width:0}
+@media(max-width:560px){#rcard .grid2{grid-template-columns:1fr}}
+@media(max-width:520px){.grid3{grid-template-columns:1fr 1fr}}
+.check{display:flex;align-items:center;gap:.5rem;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+
+.count{font-size:2.6rem;font-weight:700;line-height:1;color:var(--accent)}
+.count.red{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin-top:.6rem}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem}
+.stat b{display:block;font-size:1.5rem}
+.bar{height:10px;background:#ECE6DC;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.prog{display:grid;grid-template-columns:90px 1fr 48px;gap:.5rem;align-items:center;margin:.35rem 0}
+table.t{width:100%;border-collapse:collapse;font-size:.92rem}
+table.t th,table.t td{text-align:left;padding:.45rem .4rem;border-bottom:1px solid var(--line)}
+table.t th{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+table.t td.n,table.t th.n{text-align:right}
+.reviewbtn{background:var(--amber);border:1px solid var(--amber-line);color:var(--amber-text)}
+
+.list{display:flex;flex-direction:column;gap:.45rem}
+.irow{display:flex;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.irow.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.irow .pick{width:44px;display:grid;place-items:center;flex:0 0 44px;border-right:1px solid var(--line)}
+.irow .pick input{width:22px;height:22px;accent-color:var(--accent)}
+.irow .main{flex:1;min-width:0;display:flex;gap:.6rem;align-items:center;padding:.45rem .6rem;border:0;background:none;text-align:left;min-height:60px}
+.thumb{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#EEE8DE;flex:0 0 52px;display:grid;place-items:center;color:var(--muted);font-size:.7rem}
+.irow .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow .t2{font-size:.83rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;border-radius:20px;padding:.05rem .5rem;border:1px solid var(--line2);background:var(--surface2);color:var(--muted);white-space:nowrap}
+.pill.amber{background:var(--amber);border-color:var(--amber-line);color:var(--amber-text)}
+.pill.ok{background:var(--ok-soft);border-color:#9CCBAE;color:var(--ok)}
+.pill.acc{background:var(--accent-soft);border-color:#EBB7A6;color:var(--accent-dark)}
+.idtag{font-family:var(--mono);font-size:.8rem;color:var(--accent-dark)}
+.bulkbar{position:sticky;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + .4rem);z-index:20;background:var(--text);color:#fff;border-radius:12px;padding:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.6rem}
+.bulkbar select,.bulkbar input{width:auto;flex:1;min-width:120px;color:var(--text)}
+.bulkbar .btn{color:var(--text)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4rem;margin-top:.5rem}
+.roomrow{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.3rem .3rem .3rem .7rem}
+.roomrow .open{flex:1;text-align:left;border:0;background:none;min-height:52px;padding:0}
+.roomrow.done{opacity:.75}
+.bldg{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;margin:1rem 0 .4rem}
+
+.fld{position:relative;border-radius:10px}
+.fld.unsure{background:var(--amber);border:1px solid var(--amber-line);padding:.1rem .5rem .5rem;margin-top:.4rem}
+.fld.unsure input,.fld.unsure select,.fld.unsure textarea{border-color:var(--amber-line)}
+.fld .conf{font-size:.75rem;color:var(--amber-text);font-weight:700}
+.fld .okbtn{min-height:36px;padding:.1rem .6rem;font-size:.8rem;border-radius:8px;border:1px solid var(--amber-line);background:#fff;color:var(--amber-text);font-weight:700;margin-left:.4rem}
+.fldhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 .3rem}
+.fldhead>span{display:inline-flex;align-items:center}
+.inl{display:flex;gap:.4rem}
+.inl input{flex:1}
+.steps{display:flex;gap:.3rem;flex-wrap:wrap}
+.steps button{flex:1;min-width:70px;min-height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);font-weight:600;font-size:.85rem}
+.steps button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.strip{display:flex;gap:.4rem;overflow-x:auto;padding:.3rem 0}
+.strip img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:0 0 auto;cursor:pointer}
+.addph{width:84px;height:84px;border:2px dashed var(--line2);border-radius:8px;display:grid;place-items:center;flex:0 0 auto;background:none;color:var(--muted);font-size:.8rem}
+
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(20,26,31,.5);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:720px){.overlay{align-items:center}}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:94dvh;overflow:auto;border-radius:18px 18px 0 0;padding:0 1rem calc(1rem + env(safe-area-inset-bottom))}
+@media(min-width:720px){.sheet{border-radius:18px}}
+.sheet .sh{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:.5rem;padding:.7rem 0 .5rem;z-index:2;border-bottom:1px solid var(--line);margin-bottom:.5rem}
+.sheet .sh h2{flex:1;font-size:1.15rem}
+.sheet .foot{position:sticky;bottom:calc(-1rem - env(safe-area-inset-bottom));background:var(--bg);padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom));display:flex;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:.8rem}
+.sec{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}
+.sec h3{font-size:1rem;margin-bottom:.3rem}
+#toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 1rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:#fff;padding:.6rem 1rem;border-radius:10px;z-index:90;max-width:92vw;font-size:.92rem;display:none}
+#toast.on{display:block}
+.empty{text-align:center;padding:2rem 1rem;color:var(--muted)}
+.photos-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.4rem;margin:.5rem 0}
+.photos-pick div{position:relative}
+.photos-pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.photos-pick button{position:absolute;top:2px;right:2px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff}
+.statusbox{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:.6rem;margin-top:.6rem;font-size:.92rem}
+.statusbox.err{background:var(--bad-soft);border-color:#E7B4AE;color:var(--bad)}
+.rcard{background:var(--surface);border:1px solid var(--amber-line);border-radius:14px;padding:1rem}
+.rcard .top{display:flex;gap:.8rem;align-items:flex-start}
+.rcard .bigthumb{width:120px;height:120px;border-radius:10px;object-fit:cover;background:#EEE8DE;flex:0 0 120px;cursor:pointer;border:0;padding:0}
+.rlist{margin-top:1rem}
+.rlist button{width:100%;text-align:left;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:.3rem .2rem;display:flex;gap:.5rem;align-items:center}
+.rlist button.cur{background:var(--accent-soft)}
+.viewer{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.viewer canvas{width:100%;height:auto;display:block;border-radius:10px;background:#222}
+#scan{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column}
+#scan video{flex:1;min-height:0;width:100%;object-fit:cover;background:#111}
+#scan .scanbar{padding:.7rem;padding-bottom:calc(.7rem + env(safe-area-inset-bottom));background:#111;display:flex;flex-direction:column;gap:.5rem}
+#scan .frame{position:absolute;left:10%;right:10%;top:35%;height:22%;border:3px solid rgba(255,255,255,.85);border-radius:12px;pointer-events:none;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}
+#scan .scanhead{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(.5rem + env(safe-area-inset-top)) .7rem .5rem;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+#scan input{color:var(--text)}
+#scan .btn{color:var(--text)}
+#print-root{display:none}
+.dl{display:flex;flex-direction:column;gap:.3rem}
+.disprow{display:grid;grid-template-columns:70px 1fr 130px 44px;gap:.3rem;align-items:center}
+.destrow{display:grid;grid-template-columns:1fr 44px;gap:.3rem}
+.kbd{font-family:var(--mono);font-size:.75rem;border:1px solid var(--line2);border-radius:4px;padding:0 .3rem}
+
+/* ---------- print ---------- */
+@media print{
+  body{display:block;background:#fff;min-height:0;font-size:10pt}
+  body > *:not(#print-root){display:none!important}
+  #print-root{display:block!important;color:#000;font-family:var(--sans)}
+  .pg{break-after:page;page-break-after:always}
+  .pg:last-child{break-after:auto;page-break-after:auto}
+}
+.rp{font-size:9.5pt;color:#000}
+.rp h1{font-size:15pt;margin:0 0 2pt}
+.rp .ph{border-bottom:1.5pt solid #000;padding-bottom:4pt;margin-bottom:8pt}
+.rp .meta{font-size:8.5pt;display:flex;flex-wrap:wrap;gap:2pt 14pt}
+.rp table{width:100%;border-collapse:collapse;margin:4pt 0 8pt}
+.rp th,.rp td{border:.6pt solid #444;padding:3pt 4pt;text-align:left;vertical-align:top;font-size:8.5pt}
+.rp th{background:#eee;font-size:7.5pt;text-transform:uppercase}
+.rp tr{break-inside:avoid;page-break-inside:avoid}
+.rp .grp{break-inside:auto;margin-top:10pt}
+.rp .grp h2{font-size:12pt;margin:8pt 0 2pt;border-bottom:.8pt solid #000}
+.rp .box{display:inline-block;width:11pt;height:11pt;border:.8pt solid #000}
+.rp .sig{display:grid;grid-template-columns:2fr 2fr 1fr;gap:6pt 14pt;margin:8pt 0 4pt;break-inside:avoid}
+.rp .sig div{border-bottom:.8pt solid #000;height:22pt;position:relative}
+.rp .sig div span{position:absolute;bottom:-11pt;left:0;font-size:7pt}
+.rp .sigblk{break-inside:avoid;page-break-inside:avoid;margin-top:14pt}
+.rp .tot{font-weight:700;text-align:right}
+.rp img.rt{width:.9in;height:.9in;object-fit:cover}
+.rp .flag{background:#FFF3CD}
+.dsp{height:10.2in;display:flex;flex-direction:column;font-size:8.5pt;position:relative}
+.dsp table{table-layout:fixed}
+.dsp td{height:.34in;vertical-align:middle}
+.dsp .shade{background:#d9d9d9}
+.dsp .q{border:.8pt solid #000;padding:4pt 6pt;margin:4pt 0;font-weight:600}
+.dsp .yn{display:inline-block;min-width:16pt;text-align:center;border:.6pt solid #000;margin-left:4pt;padding:0 3pt}
+.dsp .yn.on{background:#000;color:#fff}
+.dsp .ff{display:grid;grid-template-columns:1fr 1.6fr .6fr 1.6fr;gap:10pt 10pt;margin-top:4pt}
+.dsp .ff div{border-bottom:.8pt solid #000;min-height:16pt;font-size:8.5pt;position:relative;padding-top:2pt}
+.dsp .ff div span{position:absolute;bottom:-10pt;left:0;font-size:6.5pt}
+.dsp .tech{border:1pt solid #000;padding:5pt 6pt;margin-top:14pt}
+.dsp .key{border:.8pt solid #000;padding:3pt 6pt;margin-top:8pt;font-size:7.5pt;columns:2}
+.dsp .pgno{position:absolute;bottom:0;right:0;font-size:7.5pt}
+.lsheet{position:relative;width:8.5in;height:11in;overflow:hidden;break-after:page;page-break-after:always}
+.lsheet:last-child{break-after:auto;page-break-after:auto}
+.lab{position:absolute;overflow:hidden;color:#000;font-family:var(--sans)}
+.lab .bc{display:block}
+.lab .lid{font-family:var(--mono);font-weight:600;line-height:1}
+.lab .ld{line-height:1.1;white-space:nowrap;overflow:hidden}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="hrow">
+      <a class="back" href="https://augustineiacopelli.github.io/appaday/" aria-label="Back to AppADay portfolio">&larr; AppADay</a>
+      <div class="brand"><b>Close</b>out</div>
+      <div class="grow"><select class="projsel" id="projSelWide" aria-label="Project"></select></div>
+      <button class="icon-btn" id="syncBtn" aria-label="Sync status" title="Sync status"><span class="syncdot" id="syncDot"></span></button>
+      <button class="icon-btn with-label" id="scanBtn" aria-label="Scan a barcode" title="Scan a barcode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M14 8v8M17 8v8"/></svg></button>
+      <button class="icon-btn" id="gearBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </div>
+    <div class="hrow2"><select class="projsel" id="projSelNarrow" aria-label="Project"></select></div>
+  </div>
+</header>
+
+<main><div class="wrap" id="view"></div></main>
+
+<footer class="foot"><div class="wrap">Closeout is app 217 of <a href="https://augustineiacopelli.github.io/appaday/">AppADay</a>, one app a day. Photos stay on the device that took them.</div></footer>
+
+<nav class="tabs" aria-label="Sections"><div class="in">
+  <button data-tab="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
+  <button data-tab="rooms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Rooms</button>
+  <button data-tab="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Review<span class="badge hide" id="revBadge"></span></button>
+  <button data-tab="items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Items</button>
+  <button data-tab="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print</button>
+</div></nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="print-root"></div>
+<style id="pageStyle"></style>
+
+<script>
+/* CORE-START */
+var CORE = (function () {
+  'use strict';
+  var REVIEW_THRESHOLD = 0.75;
+  var TOMBSTONE_DAYS = 90;
+  var CATEGORIES = ['Furniture', 'Computer', 'Monitor', 'Printer', 'AV', 'Lab equipment', 'Appliance', 'Shelving and storage', 'Supplies', 'Other'];
+  var CONDITIONS = ['New', 'Good', 'Fair', 'Poor', 'Broken'];
+  var STATUSES = ['logged', 'reviewed', 'tagged', 'moved', 'verified'];
+  var STATUS_LABELS = { logged: 'Logged', reviewed: 'Reviewed', tagged: 'Tagged', moved: 'Moved', verified: 'Verified' };
+  var DATA_ERASED = ['', 'Y', 'N', 'NA', 'needed'];
+  var IT_CATEGORIES = { 'Computer': 1, 'Monitor': 1, 'Printer': 1 };
+  var TAGGED_CATEGORIES = { 'Computer': 1, 'Monitor': 1, 'Printer': 1, 'AV': 1, 'Lab equipment': 1, 'Appliance': 1 };
+
+  function uid() {
+    var s = Date.now().toString(36);
+    for (var i = 0; i < 10; i++) s += Math.floor(Math.random() * 36).toString(36);
+    return s;
+  }
+
+  /* ---------- dispositions ---------- */
+  function genericDispositions() {
+    return [
+      { code: 'TR', label: 'Transfer', group: 'transfer' },
+      { code: 'SU', label: 'Surplus', group: 'disposal' },
+      { code: 'DI', label: 'Dispose', group: 'disposal' },
+      { code: 'RD', label: 'Return to department', group: 'transfer' },
+      { code: 'KE', label: 'Keep', group: 'keep' }
+    ];
+  }
+  function wsuDispositions() {
+    return genericDispositions().concat([
+      { code: 'E', label: 'e-Cycle', group: 'disposal' },
+      { code: 'F', label: 'Sell to FSP participant', group: 'disposal' },
+      { code: 'G', label: '501(c)(3) donation', group: 'disposal' },
+      { code: 'J', label: 'Sell to junkyard', group: 'disposal' },
+      { code: 'K', label: 'Transfer to other state agency', group: 'disposal' },
+      { code: 'P', label: 'Purple Wave auction', group: 'disposal' },
+      { code: 'R', label: 'Redistribute to another dept', group: 'disposal' },
+      { code: 'T', label: 'Haul to landfill', group: 'disposal' }
+    ]);
+  }
+  function findDisp(list, code) {
+    for (var i = 0; i < (list || []).length; i++) if (list[i].code === code) return list[i];
+    return null;
+  }
+  function dispByLabel(list, label) {
+    var l = String(label || '').trim().toLowerCase();
+    if (!l) return null;
+    for (var i = 0; i < (list || []).length; i++) if (list[i].label.toLowerCase() === l) return list[i];
+    return null;
+  }
+  function isWsuList(list) { return !!findDisp(list, 'E') && !!findDisp(list, 'P'); }
+
+  /* ---------- item IDs ---------- */
+  function cleanInitials(s) { return String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); }
+  function nextItemId(initials, counter, existing) {
+    var pre = cleanInitials(initials) || 'XX';
+    var n = Math.max(0, counter | 0);
+    var id;
+    do { n++; id = pre + '-' + (n < 10000 ? ('000' + n).slice(-4) : String(n)); } while (existing && existing[id]);
+    return { id: id, counter: n };
+  }
+
+  /* ---------- Code 128 ---------- */
+  var C128 = ['212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '132212', '221213',
+    '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132',
+    '221231', '213212', '223112', '312131', '311222', '321122', '321221', '312212', '322112', '322211',
+    '212123', '212321', '232121', '111323', '131123', '131321', '112313', '132113', '132311', '211313',
+    '231113', '231311', '112133', '112331', '132131', '113123', '113321', '133121', '313121', '211331',
+    '231131', '213113', '213311', '213131', '311123', '311321', '331121', '312113', '312311', '332111',
+    '314111', '221411', '431111', '111224', '111422', '121124', '121421', '141122', '141221', '112214',
+    '112412', '122114', '122411', '142112', '142211', '241211', '221114', '413111', '241112', '134111',
+    '111242', '121142', '121241', '114212', '124112', '124211', '411212', '421112', '421211', '212141',
+    '214121', '412121', '111143', '111341', '131141', '114113', '114311', '411113', '411311', '113141',
+    '114131', '311141', '411131', '211412', '211214', '211232', '2331112'];
+  function digitRun(s, i) { var n = 0; while (i + n < s.length && s.charCodeAt(i + n) >= 48 && s.charCodeAt(i + n) <= 57) n++; return n; }
+  // Returns the symbol values: start, data, checksum (stop not included).
+  function code128Values(text) {
+    var s = String(text == null ? '' : text).replace(/[^\x20-\x7e]/g, '?');
+    var vals = [], set = '', i = 0;
+    while (i < s.length) {
+      var d = digitRun(s, i);
+      var wantC = d >= 4 || (i === 0 && d === s.length && d >= 2 && d % 2 === 0);
+      if (wantC) {
+        if (d % 2 === 1) { // one digit in B first
+          if (set !== 'B') { vals.push(set ? 100 : 104); set = 'B'; }
+          vals.push(s.charCodeAt(i) - 32); i++; d--;
+        }
+        if (set !== 'C') { vals.push(set ? 99 : 105); set = 'C'; }
+        while (d >= 2) { vals.push(+s.substr(i, 2)); i += 2; d -= 2; }
+      } else {
+        if (set !== 'B') { vals.push(set ? 100 : 104); set = 'B'; }
+        vals.push(s.charCodeAt(i) - 32); i++;
+      }
+    }
+    if (!vals.length) vals.push(104);
+    var sum = vals[0];
+    for (var k = 1; k < vals.length; k++) sum += vals[k] * k;
+    vals.push(sum % 103);
+    return vals;
+  }
+  // Module widths (bar, space, bar, ...) including stop, without quiet zone.
+  function code128Widths(text) {
+    var vals = code128Values(text), w = [];
+    for (var i = 0; i < vals.length; i++) for (var j = 0; j < 6; j++) w.push(+C128[vals[i]][j]);
+    for (var k = 0; k < 7; k++) w.push(+C128[106][k]);
+    return w;
+  }
+  function sumArr(a) { var t = 0; for (var i = 0; i < a.length; i++) t += a[i]; return t; }
+  function code128Svg(text, opts) {
+    opts = opts || {};
+    var quiet = 10, w = code128Widths(text), total = sumArr(w) + quiet * 2, x = quiet, rects = '';
+    for (var i = 0; i < w.length; i++) {
+      if (i % 2 === 0) rects += '<rect x="' + x + '" y="0" width="' + w[i] + '" height="10"/>';
+      x += w[i];
+    }
+    return '<svg class="bc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' 10" preserveAspectRatio="none" shape-rendering="crispEdges"' +
+      (opts.style ? ' style="' + opts.style + '"' : '') + '><rect width="' + total + '" height="10" fill="#fff"/><g fill="#000">' + rects + '</g></svg>';
+  }
+
+  /* ---------- label grids (inches, US Letter) ---------- */
+  var LABELS = {
+    '5160': { id: '5160', name: 'Avery 5160 (30 per sheet, 2.625 x 1 in)', cols: 3, rows: 10, w: 2.625, h: 1.0, top: 0.5, left: 0.1875, hp: 2.75, vp: 1.0 },
+    '5163': { id: '5163', name: 'Avery 5163 (10 per sheet, 4 x 2 in)', cols: 2, rows: 5, w: 4.0, h: 2.0, top: 0.5, left: 0.15625, hp: 4.1875, vp: 2.0 },
+    '5167': { id: '5167', name: 'Avery 5167 (80 per sheet, 1.75 x 0.5 in)', cols: 4, rows: 20, w: 1.75, h: 0.5, top: 0.5, left: 0.28125, hp: 2.0625, vp: 0.5 }
+  };
+  // slot is 1-based across the whole run (start offset already applied).
+  function labelPos(tplId, slot) {
+    var t = LABELS[tplId] || LABELS['5160'], per = t.cols * t.rows;
+    var z = slot - 1, page = Math.floor(z / per), r = z % per;
+    var row = Math.floor(r / t.cols), col = r % t.cols;
+    return { page: page, row: row, col: col, x: +(t.left + col * t.hp).toFixed(5), y: +(t.top + row * t.vp).toFixed(5), w: t.w, h: t.h };
+  }
+  function labelLayout(tplId, count, start) {
+    var s = Math.max(1, start | 0), out = [];
+    for (var i = 0; i < count; i++) out.push(labelPos(tplId, s + i));
+    return out;
+  }
+
+  /* ---------- merge ---------- */
+  function ts(r) { return r ? (+r.updatedAt || 0) : 0; }
+  function pickWinner(a, b) {
+    var ta = ts(a), tb = ts(b);
+    if (ta !== tb) return ta > tb ? a : b;
+    var da = !!a.deletedAt, db = !!b.deletedAt;
+    if (da !== db) return da ? a : b;
+    return String(a.updatedBy || '') >= String(b.updatedBy || '') ? a : b;
+  }
+  function emptyDoc() { return { schema: 1, projects: {}, rooms: {}, items: {} }; }
+  function mergeDocs(local, remote, now) {
+    now = now || Date.now();
+    var L = local || emptyDoc(), R = remote || emptyDoc(), out = emptyDoc();
+    var cutoff = now - TOMBSTONE_DAYS * 86400000;
+    ['projects', 'rooms', 'items'].forEach(function (k) {
+      var a = L[k] || {}, b = R[k] || {}, keys = {}, u;
+      for (u in a) keys[u] = 1;
+      for (u in b) keys[u] = 1;
+      for (u in keys) {
+        var la = a[u], rb = b[u], w;
+        if (la && rb) w = pickWinner(la, rb); else w = la || rb;
+        if (w.deletedAt && +w.deletedAt < cutoff) continue;
+        w = JSON.parse(JSON.stringify(w));
+        if (k === 'items') {
+          if (la && la.photoIds && la.photoIds.length) w.photoIds = la.photoIds.slice();
+          else delete w.photoIds;
+        }
+        out[k][u] = w;
+      }
+    });
+    return out;
+  }
+  function stripLocal(doc) {
+    var d = JSON.parse(JSON.stringify(doc || emptyDoc()));
+    for (var u in d.items) delete d.items[u].photoIds;
+    return d;
+  }
+
+  /* ---------- report helpers ---------- */
+  function live(map) { var out = []; for (var u in map) if (!map[u].deletedAt) out.push(map[u]); return out; }
+  function paginate(rows, per) {
+    var pages = [];
+    per = per || 13;
+    for (var i = 0; i < rows.length; i += per) pages.push(rows.slice(i, i + per));
+    return pages;
+  }
+  function disposalPages(items, dispList) {
+    var groups = {}, order = [];
+    items.forEach(function (it) {
+      var d = findDisp(dispList, it.disposition);
+      if (!d || d.group !== 'disposal') return;
+      if (!groups[d.code]) { groups[d.code] = []; order.push(d.code); }
+      groups[d.code].push(it);
+    });
+    var codeOrder = (dispList || []).map(function (d) { return d.code; });
+    order.sort(function (x, y) { return codeOrder.indexOf(x) - codeOrder.indexOf(y); });
+    var pages = [];
+    order.forEach(function (code) {
+      paginate(groups[code], 13).forEach(function (rows, i, all) {
+        pages.push({ code: code, label: findDisp(dispList, code).label, rows: rows, part: i + 1, parts: all.length });
+      });
+    });
+    return pages;
+  }
+  function disposalItemText(it) {
+    var mm = [it.make, it.model].filter(Boolean).join(' ');
+    var t = (it.description || '') + (mm ? ', ' + mm : '');
+    if ((+it.qty || 1) > 1) t += ' x ' + (+it.qty);
+    return t;
+  }
+  function groupTransfer(items, project) {
+    var dl = (project && project.dispositions) || [], dests = {}, groups = {};
+    ((project && project.destinations) || []).forEach(function (d) { dests[d.uid] = d.label; });
+    items.forEach(function (it) {
+      var d = findDisp(dl, it.disposition);
+      if (!d || d.group !== 'transfer') return;
+      var destLabel = it.destinationUid && dests[it.destinationUid] ? dests[it.destinationUid] : (it.destNote || '');
+      var title = (d.code === 'RD' ? 'Return to department: ' : '') + (destLabel || 'No destination set');
+      var key = (d.code === 'RD' ? 'RD|' : 'TR|') + title;
+      if (!groups[key]) groups[key] = { key: key, title: title, items: [], qty: 0, unset: !destLabel };
+      groups[key].items.push(it);
+      groups[key].qty += (+it.qty || 1);
+    });
+    var out = [];
+    for (var k in groups) out.push(groups[k]);
+    out.sort(function (a, b) { return (a.unset - b.unset) || a.title.localeCompare(b.title); });
+    return out;
+  }
+
+  /* ---------- CSV ---------- */
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function buildCsv(header, rows) {
+    var lines = [header.map(csvCell).join(',')];
+    rows.forEach(function (r) { lines.push(r.map(csvCell).join(',')); });
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  /* ---------- AI normalizer ---------- */
+  function firstJsonObject(text) {
+    var t = String(text || '').replace(/```(?:json)?/gi, '');
+    var start = t.indexOf('{');
+    while (start >= 0) {
+      var depth = 0, inStr = false, esc = false;
+      for (var i = start; i < t.length; i++) {
+        var c = t[i];
+        if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+        if (c === '"') inStr = true;
+        else if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) { try { return JSON.parse(t.slice(start, i + 1)); } catch (e) { break; } } }
+      }
+      start = t.indexOf('{', start + 1);
+    }
+    return null;
+  }
+  function clamp01(v) { v = +v; if (!isFinite(v)) return 0; return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function matchList(v, list) {
+    var s = String(v || '').trim().toLowerCase();
+    if (!s) return '';
+    for (var i = 0; i < list.length; i++) if (list[i].toLowerCase() === s) return list[i];
+    for (i = 0; i < list.length; i++) if (s.indexOf(list[i].toLowerCase()) >= 0 || list[i].toLowerCase().indexOf(s) >= 0) return list[i];
+    return null;
+  }
+  function str(v) { return v == null ? '' : String(v).trim(); }
+  // opts: {dispositions, autoIT}
+  function normalizeAI(text, opts) {
+    opts = opts || {};
+    var obj = typeof text === 'object' && text ? text : firstJsonObject(text);
+    if (!obj || !Array.isArray(obj.items)) return null;
+    var dl = opts.dispositions || genericDispositions(), wsu = isWsuList(dl), out = [];
+    obj.items.forEach(function (raw) {
+      if (!raw || typeof raw !== 'object') return;
+      var conf = {}, rc = raw.confidence || {}, review = {};
+      ['description', 'make', 'model', 'qty', 'condition', 'tag', 'serial', 'category'].forEach(function (f) { conf[f] = clamp01(rc[f] == null ? (str(raw[f]) ? 0.5 : 0) : rc[f]); });
+      var it = {
+        description: str(raw.description), make: str(raw.make), model: str(raw.model),
+        tag: str(raw.tag), serial: str(raw.serial), note: str(raw.note)
+      };
+      if (!it.description && !it.make && !it.model) return;
+      var q = Math.round(+raw.qty);
+      it.qty = isFinite(q) && q >= 1 ? q : 1;
+      var cat = matchList(raw.category, CATEGORIES);
+      if (!cat) { it.category = 'Other'; review.category = true; conf.category = Math.min(conf.category, 0.3); } else it.category = cat;
+      var cond = matchList(raw.condition, CONDITIONS);
+      if (!cond) { it.condition = ''; review.condition = true; } else it.condition = cond;
+      var isIT = raw.isIT === true || !!IT_CATEGORIES[it.category];
+      it.isIT = isIT;
+      ['description', 'make', 'model', 'qty', 'condition', 'category'].forEach(function (f) {
+        var blank = f === 'qty' ? false : !it[f];
+        if (blank) {
+          if (f === 'description') review[f] = true;
+          else if ((f === 'make' || f === 'model') && isIT) review[f] = true;
+          else if (f === 'condition') review[f] = true;
+        } else if (conf[f] < REVIEW_THRESHOLD) review[f] = true;
+      });
+      ['tag', 'serial'].forEach(function (f) {
+        if (it[f]) { if (conf[f] < REVIEW_THRESHOLD) review[f] = true; }
+        else if (f === 'tag' && TAGGED_CATEGORIES[it.category]) review[f] = true;
+      });
+      var sd = dispByLabel(dl, raw.suggestedDisposition) || findDisp(dl, raw.suggestedDisposition);
+      it.disposition = sd ? sd.code : '';
+      review.disposition = true;
+      if (sd && sd.group === 'transfer') review.destinationUid = true;
+      it.dataErased = isIT ? '' : 'NA';
+      if (isIT && opts.autoIT !== false) {
+        it.dataErased = 'needed';
+        review.dataErased = true;
+        if (wsu) it.note = (it.note ? it.note + ' ' : '') + 'IT gear: erase data first; suggested E e-Cycle or R Redistribute.';
+      }
+      it.photos = Array.isArray(raw.photos) ? raw.photos.map(function (n) { return n | 0; }).filter(function (n) { return n > 0; }) : [];
+      var bb = raw.bbox;
+      if (bb && typeof bb === 'object') {
+        var x = clamp01(bb.x), y = clamp01(bb.y), w = clamp01(bb.w), h = clamp01(bb.h);
+        if (w > 0 && h > 0) it.bbox = { photo: (bb.photo | 0) || it.photos[0] || 1, x: x, y: y, w: Math.min(w, 1 - x), h: Math.min(h, 1 - y) };
+      }
+      it.possibleDuplicateOf = raw.possibleDuplicateOf == null || raw.possibleDuplicateOf === '' ? null : str(raw.possibleDuplicateOf);
+      it.confidence = conf;
+      it.review = review;
+      out.push(it);
+    });
+    return { items: out, roomNotes: str(obj.roomNotes) };
+  }
+  function normKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  // Local duplicate check: returns uid of a likely duplicate among candidates, or null.
+  function findDuplicate(it, candidates) {
+    var mk = normKey(it.make) + '|' + normKey(it.model), tag = normKey(it.tag);
+    for (var i = 0; i < candidates.length; i++) {
+      var c = candidates[i];
+      if (c.uid === it.uid || c.deletedAt) continue;
+      if (tag && normKey(c.tag) === tag) return c.uid;
+      if (normKey(it.make) && normKey(it.model) && normKey(c.make) + '|' + normKey(c.model) === mk) return c.uid;
+    }
+    return null;
+  }
+  function padBox(bb, pad) {
+    pad = pad == null ? 0.1 : pad;
+    var px = bb.w * pad, py = bb.h * pad;
+    var x = Math.max(0, bb.x - px), y = Math.max(0, bb.y - py);
+    var x2 = Math.min(1, bb.x + bb.w + px), y2 = Math.min(1, bb.y + bb.h + py);
+    return { x: x, y: y, w: x2 - x, h: y2 - y };
+  }
+  function daysUntil(dateStr, now) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return null;
+    var p = dateStr.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    var n = now ? new Date(now) : new Date();
+    var t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((d - t) / 86400000);
+  }
+
+  return {
+    REVIEW_THRESHOLD: REVIEW_THRESHOLD, CATEGORIES: CATEGORIES, CONDITIONS: CONDITIONS, STATUSES: STATUSES, STATUS_LABELS: STATUS_LABELS,
+    DATA_ERASED: DATA_ERASED, IT_CATEGORIES: IT_CATEGORIES, LABELS: LABELS, C128: C128,
+    uid: uid, genericDispositions: genericDispositions, wsuDispositions: wsuDispositions, findDisp: findDisp, dispByLabel: dispByLabel, isWsuList: isWsuList,
+    cleanInitials: cleanInitials, nextItemId: nextItemId,
+    code128Values: code128Values, code128Widths: code128Widths, code128Svg: code128Svg,
+    labelPos: labelPos, labelLayout: labelLayout,
+    emptyDoc: emptyDoc, mergeDocs: mergeDocs, stripLocal: stripLocal,
+    live: live, paginate: paginate, disposalPages: disposalPages, disposalItemText: disposalItemText, groupTransfer: groupTransfer,
+    csvCell: csvCell, buildCsv: buildCsv,
+    firstJsonObject: firstJsonObject, normalizeAI: normalizeAI, findDuplicate: findDuplicate, normKey: normKey, padBox: padBox, daysUntil: daysUntil
+  };
+})();
+/* CORE-END */
+</script>
+<script>
+(function () {
+'use strict';
+var C = CORE;
+var APP = '217';
+var LS_DOC = 'appaday-217-closeout', LS_SET = 'appaday-217-closeout.settings', LS_META = 'appaday-217-closeout.meta';
+var PAGE = 100;
+
+/* ---------- utils ---------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function now() { return Date.now(); }
+function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('Could not save on this device: storage is full or blocked.'); return false; } }
+function clearKids(el) { while (el && el.firstChild) el.removeChild(el.firstChild); }
+function detach(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+function fmtDate(ms) { if (!ms) return ''; var d = new Date(ms); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+function fmtDay(s) { if (!s) return ''; var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' }); }
+function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+var toastT;
+function toast(msg, ms) {
+  var t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 3200);
+}
+function download(name, text, type) {
+  var blob = new Blob([text], { type: type || 'text/plain' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); detach(a); }, 1000);
+}
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+/* ---------- state ---------- */
+var S = {
+  doc: lsGet(LS_DOC, null) || C.emptyDoc(),
+  set: lsGet(LS_SET, {}),
+  meta: lsGet(LS_META, {}),
+  tab: 'dash', roomUid: null, q: '', f: {}, shown: PAGE, sel: {}, revUid: null, printReport: 'transfer', pf: {}
+};
+var SET_DEFAULTS = { initials: '', syncUrl: '', syncPass: '', labelTpl: '5160', labelStart: 1, tier: 'sonnet', autoIT: true, project: '', origCost: false, prefillCode: false };
+for (var k in SET_DEFAULTS) if (S.set[k] === undefined) S.set[k] = SET_DEFAULTS[k];
+if (!S.doc.projects) S.doc = C.emptyDoc();
+if (!S.meta.counter) S.meta.counter = 0;
+function saveSet() { lsSet(LS_SET, S.set); }
+function saveMeta() { lsSet(LS_META, S.meta); }
+function persist() { lsSet(LS_DOC, S.doc); }
+function changed() { persist(); if (window.Sync) Sync.dirty(); render(); }
+function touch(r) { r.updatedAt = now(); r.updatedBy = S.set.initials || '?'; return r; }
+
+function project() { var p = S.doc.projects[S.set.project]; return p && !p.deletedAt ? p : null; }
+function projects() { return C.live(S.doc.projects).sort(function (a, b) { return a.createdAt - b.createdAt; }); }
+function rooms(pu) { pu = pu || S.set.project; return C.live(S.doc.rooms).filter(function (r) { return r.projectUid === pu; }).sort(roomSort); }
+function roomSort(a, b) { return String(a.building || '').localeCompare(String(b.building || '')) || (a.sort || 0) - (b.sort || 0) || String(a.name).localeCompare(String(b.name), undefined, { numeric: true }); }
+function items(pu) { pu = pu || S.set.project; return C.live(S.doc.items).filter(function (i) { return i.projectUid === pu; }); }
+function roomItems(ru) { return C.live(S.doc.items).filter(function (i) { return i.roomUid === ru; }); }
+function room(u) { var r = S.doc.rooms[u]; return r && !r.deletedAt ? r : null; }
+function roomLabel(u) { var r = room(u); return r ? (r.building ? r.building + ', ' : '') + r.name : 'No room'; }
+function disps() { var p = project(); return (p && p.dispositions) || C.wsuDispositions(); }
+function dispLabel(code) { var d = C.findDisp(disps(), code); return d ? (d.code.length === 1 ? d.code + ' ' : '') + d.label : ''; }
+function destLabel(u) { var p = project(); var d = p && (p.destinations || []).filter(function (x) { return x.uid === u; })[0]; return d ? d.label : ''; }
+function flags(it) { return Object.keys(it.review || {}).filter(function (k) { return it.review[k]; }); }
+function needsReview(it) { return flags(it).length > 0; }
+function statusIdx(it) { return C.STATUSES.indexOf(it.status || 'logged'); }
+function allIdMap() { var m = {}; for (var u in S.doc.items) m[S.doc.items[u].itemId] = 1; return m; }
+function newItemId() {
+  var r = C.nextItemId(S.set.initials, S.meta.counter, allIdMap());
+  S.meta.counter = r.counter; saveMeta(); return r.id;
+}
+function newItem(o) {
+  var t = now();
+  var it = {
+    uid: C.uid(), projectUid: S.set.project, roomUid: '', itemId: newItemId(), tag: '', serial: '', description: '', make: '', model: '',
+    category: 'Other', qty: 1, condition: '', disposition: '', destinationUid: '', destNote: '', dataErased: '', techName: '', tdx: '', origCost: '', notes: '',
+    status: 'logged', review: {}, confidence: {}, source: 'manual', captureUid: '', thumb: '', photoIds: [], loggedBy: S.set.initials, loggedAt: t, updatedBy: S.set.initials, updatedAt: t, deletedAt: 0
+  };
+  for (var k in o) it[k] = o[k];
+  return it;
+}
+
+/* ---------- IndexedDB (full photos, captures; local only) ---------- */
+var DB = (function () {
+  var dbp = null;
+  function open() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res, rej) {
+      if (!window.indexedDB) return rej(new Error('no indexedDB'));
+      var r = indexedDB.open('appaday-217-closeout', 1);
+      r.onupgradeneeded = function () { var d = r.result; if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos'); if (!d.objectStoreNames.contains('captures')) d.createObjectStore('captures', { keyPath: 'uid' }); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+    return dbp;
+  }
+  function tx(store, mode, fn) {
+    return open().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(store, mode), s = t.objectStore(store), out;
+        out = fn(s);
+        t.oncomplete = function () { res(out && 'result' in out ? out.result : undefined); };
+        t.onerror = function () { rej(t.error); };
+      });
+    });
+  }
+  return {
+    put: function (store, val, key) { return tx(store, 'readwrite', function (s) { return key === undefined ? s.put(val) : s.put(val, key); }); },
+    get: function (store, key) { return tx(store, 'readonly', function (s) { return s.get(key); }).catch(function () { return undefined; }); },
+    del: function (store, key) { return tx(store, 'readwrite', function (s) { return s['delete'](key); }).catch(function () {}); },
+    all: function (store) { return tx(store, 'readonly', function (s) { return s.getAll(); }).catch(function () { return []; }); }
+  };
+})();
+var urlCache = {};
+function photoUrl(id) {
+  if (urlCache[id]) return Promise.resolve(urlCache[id]);
+  return DB.get('photos', id).then(function (b) { if (!b) return null; urlCache[id] = URL.createObjectURL(b); return urlCache[id]; });
+}
+
+/* ---------- images ---------- */
+function loadImage(src) {
+  return new Promise(function (res, rej) {
+    var img = new Image();
+    img.onload = function () { res(img); };
+    img.onerror = function () { rej(new Error('Could not read that image.')); };
+    img.src = typeof src === 'string' ? src : URL.createObjectURL(src);
+  });
+}
+function canvasBlob(cv, q) { return new Promise(function (res) { cv.toBlob(function (b) { res(b); }, 'image/jpeg', q); }); }
+// Draw (a crop of) an image scaled so the long side is at most maxSide.
+function drawScaled(img, maxSide, crop) {
+  var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+  var sx = 0, sy = 0, sw = W, sh = H;
+  if (crop) { sx = Math.round(crop.x * W); sy = Math.round(crop.y * H); sw = Math.max(1, Math.round(crop.w * W)); sh = Math.max(1, Math.round(crop.h * H)); }
+  var sc = Math.min(1, maxSide / Math.max(sw, sh)), cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(sw * sc)); cv.height = Math.max(1, Math.round(sh * sc));
+  var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  return cv;
+}
+function makeThumb(img, crop) {
+  var sizes = [160, 128, 100], q, url = '';
+  for (var s = 0; s < sizes.length; s++) {
+    var cv = drawScaled(img, sizes[s], crop);
+    for (q = 0.7; q >= 0.2; q -= 0.1) { url = cv.toDataURL('image/jpeg', q); if (url.length * 0.75 < 6000) return url; }
+  }
+  return url;
+}
+function fileToPhoto(file) {
+  return loadImage(file).then(function (img) {
+    var cv = drawScaled(img, 1568);
+    URL.revokeObjectURL(img.src);
+    return canvasBlob(cv, 0.8).then(function (b) { return { blob: b, w: cv.width, h: cv.height }; });
+  });
+}
+function blobToB64(b) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.readAsDataURL(b); }); }
+
+/* ---------- sheets ---------- */
+var sheets = [];
+function openSheet(title, body, foot, opts) {
+  opts = opts || {};
+  var ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sh"><h2>' + esc(title) + '</h2>' +
+    (opts.noClose ? '' : '<button class="icon-btn" data-close aria-label="Close">&times;</button>') + '</div><div class="sb">' + body + '</div>' + (foot ? '<div class="foot">' + foot + '</div>' : '') + '</div>';
+  document.body.appendChild(ov);
+  var api = {
+    el: ov, onclose: null,
+    close: function () { detach(ov); var i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1); if (api.onclose) api.onclose(); }
+  };
+  ov.addEventListener('click', function (e) {
+    if (e.target === ov && !opts.noClose) api.close();
+    if (e.target.closest('[data-close]')) api.close();
+  });
+  sheets.push(api);
+  setTimeout(function () { var f = ov.querySelector('[autofocus]'); if (f) f.focus(); }, 30);
+  return api;
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheets.length && !$('#scan')) sheets[sheets.length - 1].close(); });
+function askConfirm(msg, ok, danger) {
+  return new Promise(function (res) {
+    var done = false;
+    var sh = openSheet('Please confirm', '<p>' + esc(msg) + '</p>', '<button class="btn ' + (danger ? 'danger' : 'primary') + '" data-yes>' + esc(ok || 'OK') + '</button><button class="btn" data-close>Cancel</button>');
+    sh.onclose = function () { if (!done) res(false); };
+    sh.el.querySelector('[data-yes]').onclick = function () { done = true; sh.close(); res(true); };
+  });
+}
+
+/* ---------- options helpers ---------- */
+function opts(list, val, blank) {
+  var h = blank != null ? '<option value="">' + esc(blank) + '</option>' : '';
+  list.forEach(function (o) { var v = typeof o === 'string' ? o : o.v, l = typeof o === 'string' ? o : o.l; h += '<option value="' + esc(v) + '"' + (String(val) === String(v) ? ' selected' : '') + '>' + esc(l) + '</option>'; });
+  return h;
+}
+function dispOpts(val) { return opts(disps().map(function (d) { return { v: d.code, l: dispLabel(d.code) }; }), val, 'Not set'); }
+function destOpts(val) { var p = project(); return opts(((p && p.destinations) || []).map(function (d) { return { v: d.uid, l: d.label }; }), val, 'Not set'); }
+function roomOpts(val) { return opts(rooms().map(function (r) { return { v: r.uid, l: roomLabel(r.uid) }; }), val, 'No room'); }
+var DE_LABELS = [{ v: '', l: 'Not set' }, { v: 'Y', l: 'Y, erased' }, { v: 'N', l: 'N, not erased' }, { v: 'NA', l: 'Not applicable' }, { v: 'needed', l: 'Needed (IT gear)' }];
+
+/* ---------- render ---------- */
+function render() {
+  renderProjSel();
+  $$('nav.tabs button').forEach(function (b) { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  var n = project() ? items().filter(needsReview).length : 0, badge = $('#revBadge');
+  badge.textContent = n > 999 ? '999+' : n; badge.classList.toggle('hide', !n);
+  var v = $('#view');
+  if (!S.set.initials) { v.innerHTML = '<div class="empty">Add your initials to start.</div>'; return; }
+  if (!project()) { v.innerHTML = renderNoProject(); return; }
+  if (S.tab === 'dash') v.innerHTML = renderDash();
+  else if (S.tab === 'rooms') v.innerHTML = S.roomUid && room(S.roomUid) ? renderRoom() : renderRooms();
+  else if (S.tab === 'items') v.innerHTML = renderItems();
+  else if (S.tab === 'review') { v.innerHTML = renderReview(); afterReview(); }
+  else if (S.tab === 'print') v.innerHTML = renderPrint();
+  hydrateThumbs(v);
+}
+function renderProjSel() {
+  var h = projects().map(function (p) { return '<option value="' + p.uid + '"' + (p.uid === S.set.project ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
+  h += '<option value="__new">+ New project</option>';
+  if (project()) h += '<option value="__edit">Edit this project</option>';
+  if (!project()) h = '<option value="" selected>No project</option>' + h;
+  ['#projSelWide', '#projSelNarrow'].forEach(function (s) { $(s).innerHTML = h; });
+}
+function renderNoProject() {
+  return '<div class="card"><h2>Start a closeout project</h2><p class="muted">A project is one facility you are vacating. Add its rooms, walk each room with your phone camera, and Closeout builds the ledger, the transfer and disposal lists, and barcode labels.</p>' +
+    '<div class="row"><button class="btn primary" data-act="newProject">Create project</button><button class="btn" data-act="settings">Settings and sync</button></div>' +
+    '<p class="small muted">Joining a teammate? Open Settings, paste the sync URL and passphrase they gave you, and tap Sync now.</p></div>';
+}
+function thumbHtml(it, cls) {
+  cls = cls || 'thumb';
+  if (it.photoIds && it.photoIds.length) return '<img class="' + cls + '" alt="" data-pid="' + esc(it.photoIds[0]) + '"' + (it.thumb ? ' src="' + it.thumb + '"' : '') + '>';
+  if (it.thumb) return '<img class="' + cls + '" alt="" src="' + it.thumb + '">';
+  return '<span class="' + cls + '">no photo</span>';
+}
+function hydrateThumbs(root) {
+  $$('img[data-pid]', root).forEach(function (img) { photoUrl(img.dataset.pid).then(function (u) { if (u) img.src = u; }); });
+}
+function itemRow(it, selectable) {
+  var f = flags(it).length, sub = [];
+  if (it.make || it.model) sub.push(esc([it.make, it.model].filter(Boolean).join(' ')));
+  if (S.tab !== 'rooms') sub.push(esc(roomLabel(it.roomUid)));
+  if (it.disposition) sub.push(esc(dispLabel(it.disposition)));
+  return '<div class="irow' + (S.sel[it.uid] ? ' sel' : '') + '">' +
+    (selectable ? '<label class="pick"><input type="checkbox" data-sel="' + it.uid + '"' + (S.sel[it.uid] ? ' checked' : '') + ' aria-label="Select ' + esc(it.itemId) + '"></label>' : '') +
+    '<button class="main" data-act="edit" data-uid="' + it.uid + '">' + thumbHtml(it) +
+    '<span style="min-width:0;flex:1"><span class="t1"><span class="idtag">' + esc(it.itemId) + '</span> ' + esc(it.description || '(no description)') + ((+it.qty || 1) > 1 ? ' <b>x ' + (+it.qty) + '</b>' : '') + '</span>' +
+    '<span class="t2">' + (it.tag ? '<span class="mono">#' + esc(it.tag) + '</span> ' : '') + sub.join(' &middot; ') + '</span>' +
+    '<span class="row" style="gap:.25rem;margin-top:2px">' + (f ? '<span class="pill amber">' + f + ' to review</span>' : '') + (it.dupOf ? '<span class="pill amber">Possible duplicate</span>' : '') + '<span class="pill' + (statusIdx(it) >= 4 ? ' ok' : '') + '">' + C.STATUS_LABELS[it.status || 'logged'] + '</span>' +
+    (it.dataErased === 'needed' ? '<span class="pill acc">Data erase needed</span>' : '') + '</span></span></button></div>';
+}
+
+function renderDash() {
+  var p = project(), its = items(), rs = rooms(), d = C.daysUntil(p.closeoutDate);
+  var lines = its.length, qty = its.reduce(function (n, i) { return n + (+i.qty || 1); }, 0);
+  var rev = its.filter(needsReview).length;
+  var cnt = function (min) { return its.filter(function (i) { return statusIdx(i) >= min; }).length; };
+  var reviewed = lines - rev;
+  var h = '<div class="card"><div class="row between"><div><h2 style="margin:0">' + esc(p.name) + '</h2><div class="muted">' + esc([p.facility, p.department].filter(Boolean).join(' \u00b7 ')) + '</div></div>' +
+    '<div style="text-align:right">' + (d == null ? '<button class="btn" data-act="editProject">Set closeout date</button>' :
+      '<div class="count' + (d < 14 ? ' red' : '') + '">' + (d < 0 ? Math.abs(d) : d) + '</div><div class="small muted">' + (d < 0 ? 'days past closeout' : d === 1 ? 'day to closeout' : 'days to closeout') + '<br>' + esc(fmtDay(p.closeoutDate)) + '</div>') + '</div></div>' +
+    '<div class="stats"><div class="stat"><b>' + lines + '</b>item lines</div><div class="stat"><b>' + qty + '</b>total pieces</div><div class="stat"><b>' + rs.filter(function (r) { return r.status === 'done'; }).length + ' / ' + rs.length + '</b>rooms done</div>' +
+    '<button class="stat reviewbtn" data-act="tab" data-tab="review" style="text-align:left;font:inherit"><b>' + rev + '</b>need review</button></div></div>';
+  h += '<div class="card"><h2>Progress</h2>' + [['Reviewed', reviewed], ['Tagged', cnt(2)], ['Moved', cnt(3)], ['Verified', cnt(4)]].map(function (r) {
+    return '<div class="prog"><span>' + r[0] + '</span><div class="bar"><i style="width:' + pct(r[1], lines) + '%"></i></div><span class="small" style="text-align:right">' + pct(r[1], lines) + '%</span></div>';
+  }).join('') + '</div>';
+  var byD = {};
+  its.forEach(function (i) { var k = i.disposition || ''; byD[k] = byD[k] || { n: 0, q: 0 }; byD[k].n++; byD[k].q += (+i.qty || 1); });
+  h += '<div class="card"><h2>By disposition</h2><table class="t"><thead><tr><th>Disposition</th><th class="n">Lines</th><th class="n">Pieces</th></tr></thead><tbody>' +
+    disps().concat([{ code: '' }]).filter(function (x) { return byD[x.code]; }).map(function (x) { return '<tr><td>' + esc(x.code ? dispLabel(x.code) : 'Not set') + '</td><td class="n">' + byD[x.code].n + '</td><td class="n">' + byD[x.code].q + '</td></tr>'; }).join('') +
+    (lines ? '' : '<tr><td colspan="3" class="muted">No items yet.</td></tr>') + '</tbody></table></div>';
+  h += '<div class="card"><h2>By room</h2><table class="t"><thead><tr><th>Room</th><th class="n">Items</th><th class="n">Review</th><th class="n">Moved</th></tr></thead><tbody>' +
+    rs.map(function (r) {
+      var ri = its.filter(function (i) { return i.roomUid === r.uid; });
+      return '<tr><td><a href="#" data-act="openRoom" data-uid="' + r.uid + '">' + esc(roomLabel(r.uid)) + '</a>' + (r.status === 'done' ? ' <span class="pill ok">done</span>' : '') + '</td><td class="n">' + ri.length + '</td><td class="n">' + ri.filter(needsReview).length + '</td><td class="n">' + pct(ri.filter(function (i) { return statusIdx(i) >= 3; }).length, ri.length) + '%</td></tr>';
+    }).join('') + (rs.length ? '' : '<tr><td colspan="4" class="muted">No rooms yet. Add them on the Rooms tab.</td></tr>') + '</tbody></table></div>';
+  return h;
+}
+
+function renderRooms() {
+  var rs = rooms(), its = items(), h = '', lastB = null;
+  var blds = {}; rs.forEach(function (r) { if (r.building) blds[r.building] = 1; });
+  h += '<div class="card"><h2>Add rooms</h2><p class="small muted">One room per line. Use Building | Room to set the building on each line, or pick a building below for plain room names.</p>' +
+    '<label class="lbl" for="addBldg">Building</label><input type="text" id="addBldg" list="bldgList" placeholder="For example Old Town Hall"><datalist id="bldgList">' + Object.keys(blds).map(function (b) { return '<option value="' + esc(b) + '">'; }).join('') + '</datalist>' +
+    '<label class="lbl" for="addRooms">Rooms</label><textarea id="addRooms" placeholder="Room 114, Chem lab&#10;Room 116&#10;Annex | Storage B"></textarea>' +
+    '<div class="row" style="margin-top:.5rem"><button class="btn primary" data-act="addRooms">Add rooms</button></div></div>';
+  if (!rs.length) return h + '<div class="empty">No rooms yet.</div>';
+  rs.forEach(function (r) {
+    if (r.building !== lastB) { h += '<div class="bldg">' + esc(r.building || 'No building') + '</div>'; lastB = r.building; }
+    var ri = its.filter(function (i) { return i.roomUid === r.uid; }), rv = ri.filter(needsReview).length;
+    h += '<div class="roomrow' + (r.status === 'done' ? ' done' : '') + '" style="margin-bottom:.4rem"><button class="open" data-act="openRoom" data-uid="' + r.uid + '"><b>' + esc(r.name) + '</b>' + (r.floor ? ' <span class="muted small">floor ' + esc(r.floor) + '</span>' : '') +
+      '<div class="small muted">' + plural(ri.length, 'item') + (rv ? ' &middot; <span style="color:var(--amber-text);font-weight:700">' + rv + ' to review</span>' : '') + '</div></button>' +
+      '<button class="btn' + (r.status === 'done' ? ' primary' : '') + '" data-act="roomDone" data-uid="' + r.uid + '" aria-pressed="' + (r.status === 'done') + '">' + (r.status === 'done' ? 'Done' : 'Mark done') + '</button></div>';
+  });
+  return h;
+}
+function renderRoom() {
+  var r = room(S.roomUid), ri = roomItems(r.uid).sort(function (a, b) { return b.loggedAt - a.loggedAt; });
+  var h = '<div class="row" style="margin-bottom:.6rem"><button class="btn ghost" data-act="roomsBack">&larr; All rooms</button></div>' +
+    '<div class="card"><div class="row between"><div><div class="muted small">' + esc(r.building || '') + (r.floor ? ' &middot; floor ' + esc(r.floor) : '') + '</div><h2 style="margin:0">' + esc(r.name) + '</h2>' +
+    '<div class="small muted">' + plural(ri.length, 'item line') + ', ' + ri.filter(needsReview).length + ' to review</div></div>' +
+    '<button class="btn" data-act="editRoom" data-uid="' + r.uid + '">Edit room</button></div>' +
+    '<div class="row" style="margin-top:.8rem"><button class="btn primary big" data-act="capture" data-uid="' + r.uid + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Capture room (AI)</button>' +
+    '<button class="btn big" data-act="addItem" data-uid="' + r.uid + '">+ Add item</button></div>' +
+    '<div id="capList" class="small" style="margin-top:.6rem"></div></div>';
+  h += ri.length ? '<div class="list">' + ri.map(function (i) { return itemRow(i, false); }).join('') + '</div>' : '<div class="empty">No items in this room yet.</div>';
+  setTimeout(renderCaptures, 0);
+  return h;
+}
+function renderCaptures() {
+  var el = $('#capList'); if (!el) return;
+  DB.all('captures').then(function (all) {
+    var mine = (all || []).filter(function (c) { return c.roomUid === S.roomUid; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
+    if (!mine.length || !$('#capList')) return;
+    $('#capList').innerHTML = '<b>Captures on this device</b>' + mine.map(function (c) {
+      return '<div class="row between" style="border-top:1px solid var(--line);padding:.2rem 0"><span>' + esc(fmtDate(c.createdAt)) + ', ' + plural(c.photoIds.length, 'photo') + ', ' + plural((c.itemUids || []).length, 'item') + (c.hint ? ' &middot; ' + esc(c.hint.slice(0, 40)) : '') + '</span>' +
+        '<span class="row"><button class="btn" data-act="viewCapture" data-uid="' + c.uid + '">Photos</button><button class="btn" data-act="rerun" data-uid="' + c.uid + '">Re-run</button></span></div>';
+    }).join('');
+  });
+}
+
+function filtered() {
+  var q = S.q.trim().toLowerCase(), f = S.f;
+  var words = q ? q.split(/\s+/) : [];
+  return items().filter(function (i) {
+    if (f.room && i.roomUid !== f.room) return false;
+    if (f.disp && (i.disposition || '-') !== f.disp) return false;
+    if (f.dest && (i.destinationUid || '-') !== f.dest) return false;
+    if (f.status && (i.status || 'logged') !== f.status) return false;
+    if (f.cat && i.category !== f.cat) return false;
+    if (f.review === 'yes' && !needsReview(i)) return false;
+    if (f.review === 'no' && needsReview(i)) return false;
+    if (f.by && i.loggedBy !== f.by) return false;
+    if (words.length) {
+      var hay = [i.tag, i.serial, i.itemId, i.description, i.make, i.model, i.notes].join(' ').toLowerCase();
+      for (var w = 0; w < words.length; w++) if (hay.indexOf(words[w]) < 0) return false;
+    }
+    return true;
+  }).sort(function (a, b) { return String(a.itemId).localeCompare(String(b.itemId), undefined, { numeric: true }); });
+}
+function renderItems() {
+  var list = filtered(), f = S.f, by = {};
+  items().forEach(function (i) { if (i.loggedBy) by[i.loggedBy] = 1; });
+  var nsel = Object.keys(S.sel).length;
+  var h = '<div class="card" style="padding:.7rem"><div class="inl"><input type="search" id="q" placeholder="Search tag, serial, ID, description, make, model, notes" value="' + esc(S.q) + '" aria-label="Search items"><button class="btn primary" data-act="addItem">+ Add</button></div>' +
+    '<details' + (Object.keys(f).some(function (k) { return f[k]; }) ? ' open' : '') + '><summary class="small" style="min-height:36px;padding-top:.5rem;cursor:pointer">Filters</summary><div class="filters">' +
+    '<select data-f="room" aria-label="Room">' + opts(rooms().map(function (r) { return { v: r.uid, l: roomLabel(r.uid) }; }), f.room, 'All rooms') + '</select>' +
+    '<select data-f="disp" aria-label="Disposition">' + opts([{ v: '-', l: 'Not set' }].concat(disps().map(function (d) { return { v: d.code, l: dispLabel(d.code) }; })), f.disp, 'All dispositions') + '</select>' +
+    '<select data-f="dest" aria-label="Destination">' + opts([{ v: '-', l: 'Not set' }].concat(((project().destinations) || []).map(function (d) { return { v: d.uid, l: d.label }; })), f.dest, 'All destinations') + '</select>' +
+    '<select data-f="status" aria-label="Status">' + opts(C.STATUSES.map(function (s) { return { v: s, l: C.STATUS_LABELS[s] }; }), f.status, 'All statuses') + '</select>' +
+    '<select data-f="cat" aria-label="Category">' + opts(C.CATEGORIES, f.cat, 'All categories') + '</select>' +
+    '<select data-f="review" aria-label="Needs review">' + opts([{ v: 'yes', l: 'Needs review' }, { v: 'no', l: 'Reviewed' }], f.review, 'Any review state') + '</select>' +
+    '<select data-f="by" aria-label="Logged by">' + opts(Object.keys(by).sort(), f.by, 'Logged by anyone') + '</select>' +
+    '<button class="btn" data-act="clearFilters">Clear filters</button></div></details>' +
+    '<div class="row between small muted" style="margin-top:.4rem"><span>' + plural(list.length, 'item line') + '</span><span class="row"><button class="btn ghost" data-act="selAll">Select all ' + list.length + '</button>' + (nsel ? '<button class="btn ghost" data-act="selNone">Clear selection</button>' : '') + '</span></div></div>';
+  h += list.length ? '<div class="list">' + list.slice(0, S.shown).map(function (i) { return itemRow(i, true); }).join('') + '</div>' : '<div class="empty">No items match.</div>';
+  if (list.length > S.shown) h += '<div class="row" style="justify-content:center;margin-top:.6rem"><button class="btn" data-act="more">Load ' + Math.min(PAGE, list.length - S.shown) + ' more (' + (list.length - S.shown) + ' left)</button></div>';
+  if (nsel) h += '<div class="bulkbar"><b style="padding:0 .4rem">' + nsel + ' selected</b><select id="bulkField" aria-label="Field to change">' + opts([{ v: 'disposition', l: 'Disposition' }, { v: 'destinationUid', l: 'Destination' }, { v: 'status', l: 'Status' }, { v: 'condition', l: 'Condition' }, { v: 'roomUid', l: 'Room' }, { v: 'dataErased', l: 'Data erased' }], S.bulkField || 'disposition') + '</select>' +
+    '<select id="bulkVal" aria-label="New value">' + bulkValOpts(S.bulkField || 'disposition') + '</select><button class="btn" data-act="bulkApply">Apply</button><button class="btn" data-act="printSel">Labels</button></div>';
+  return h;
+}
+function bulkValOpts(f) {
+  if (f === 'disposition') return dispOpts('');
+  if (f === 'destinationUid') return destOpts('');
+  if (f === 'status') return opts(C.STATUSES.map(function (s) { return { v: s, l: C.STATUS_LABELS[s] }; }), 'logged');
+  if (f === 'condition') return opts(C.CONDITIONS, '', 'Not set');
+  if (f === 'roomUid') return roomOpts('');
+  if (f === 'dataErased') return opts(DE_LABELS, '');
+  return '';
+}
+
+/* ---------- item editor ---------- */
+var FIELD_LABELS = { description: 'Description', qty: 'Quantity', make: 'Make', model: 'Model', category: 'Category', condition: 'Condition', tag: 'Property tag', serial: 'Serial number',
+  roomUid: 'Room', disposition: 'Disposition', destinationUid: 'Destination', destNote: 'Destination note or department', dataErased: 'Data erased', techName: 'Technician', tdx: 'TDX ticket', origCost: 'Original cost', notes: 'Notes' };
+function confLabel(it, f) {
+  var c = it.confidence && it.confidence[f];
+  if (f === 'disposition' || f === 'destinationUid') return 'AI suggestion';
+  if (f === 'dataErased') return 'IT gear';
+  if (c == null) return 'Please check';
+  if (!it[f] && c === 0) return 'Not seen, please fill';
+  return Math.round(c * 100) + '% sure';
+}
+function fieldInput(it, f, idPre) {
+  var v = it[f] == null ? '' : it[f], id = idPre + f, a = ' id="' + id + '" data-ef="' + f + '"';
+  if (f === 'category') return '<select' + a + '>' + opts(C.CATEGORIES, v) + '</select>';
+  if (f === 'condition') return '<select' + a + '>' + opts(C.CONDITIONS, v, 'Not set') + '</select>';
+  if (f === 'roomUid') return '<select' + a + '>' + roomOpts(v) + '</select>';
+  if (f === 'disposition') return '<select' + a + '>' + dispOpts(v) + '</select>';
+  if (f === 'destinationUid') return '<div class="inl"><select' + a + '>' + destOpts(v) + '</select><button class="btn" type="button" data-act="addDest" data-target="' + id + '">+ New</button></div>';
+  if (f === 'dataErased') return '<select' + a + '>' + opts(DE_LABELS, v) + '</select>';
+  if (f === 'notes') return '<textarea' + a + '>' + esc(v) + '</textarea>';
+  if (f === 'qty') return '<input type="number" min="1" step="1" inputmode="numeric"' + a + ' value="' + esc(v) + '">';
+  if (f === 'tag') return '<div class="inl"><input type="text" autocomplete="off"' + a + ' value="' + esc(v) + '" class="mono"><button class="btn" type="button" data-act="scanInto" data-target="' + id + '" aria-label="Scan tag">Scan</button></div>';
+  if (f === 'origCost') return '<input type="text" inputmode="decimal"' + a + ' value="' + esc(v) + '" placeholder="Optional">';
+  return '<input type="text"' + a + ' value="' + esc(v) + '"' + (f === 'serial' ? ' class="mono" autocomplete="off"' : '') + '>';
+}
+function fieldBlock(it, f, idPre) {
+  var unsure = it.review && it.review[f];
+  return '<div class="fld' + (unsure ? ' unsure' : '') + '" data-fw="' + f + '"><div class="fldhead"><label class="lbl" for="' + idPre + f + '">' + FIELD_LABELS[f] + '</label>' +
+    (unsure ? '<span><span class="conf">' + esc(confLabel(it, f)) + '</span><button type="button" class="okbtn" data-act="confirmField" data-f="' + f + '">Confirm</button></span>' : '') + '</div>' + fieldInput(it, f, idPre) + '</div>';
+}
+function readField(el) {
+  var f = el.dataset.ef, v = el.value;
+  if (f === 'qty') { v = Math.max(1, Math.round(+v) || 1); }
+  return { f: f, v: v };
+}
+function openEditor(uid, preset) {
+  var orig = S.doc.items[uid], isNew = !orig;
+  var d = JSON.parse(JSON.stringify(orig || preset));
+  var hadFlags = needsReview(d);
+  var body = '<div class="small muted" style="margin-bottom:.3rem"><span class="idtag" style="font-size:1rem">' + esc(d.itemId) + '</span> &middot; ' + (d.source === 'ai' ? 'AI capture' : d.source === 'scan' ? 'from scan' : 'added by hand') + ', logged by ' + esc(d.loggedBy || '?') + ' ' + esc(fmtDate(d.loggedAt)) + '</div>' +
+    (d.dupOf ? '<div class="statusbox" style="background:var(--amber);border-color:var(--amber-line)">Possible duplicate of ' + esc(dupText(d)) + '. Use Merge in the Review tab, or Clear if it is a different object. <button class="btn" type="button" data-act="clearDup">Clear</button></div>' : '') +
+    '<div class="strip" id="edStrip"></div>' +
+    fieldBlock(d, 'description', 'ed-') + '<div class="grid2">' + fieldBlock(d, 'qty', 'ed-') + fieldBlock(d, 'category', 'ed-') + fieldBlock(d, 'make', 'ed-') + fieldBlock(d, 'model', 'ed-') +
+    fieldBlock(d, 'condition', 'ed-') + fieldBlock(d, 'roomUid', 'ed-') + '</div>' + fieldBlock(d, 'tag', 'ed-') + fieldBlock(d, 'serial', 'ed-') +
+    '<div class="sec"><h3>Disposition</h3><div class="grid2">' + fieldBlock(d, 'disposition', 'ed-') + fieldBlock(d, 'destinationUid', 'ed-') + '</div>' + fieldBlock(d, 'destNote', 'ed-') + '</div>' +
+    '<div class="sec"><h3>IT and Property Control</h3><div class="grid2">' + fieldBlock(d, 'dataErased', 'ed-') + fieldBlock(d, 'techName', 'ed-') + fieldBlock(d, 'tdx', 'ed-') + fieldBlock(d, 'origCost', 'ed-') + '</div></div>' +
+    '<div class="sec"><h3>Status</h3><div class="steps" id="edSteps">' + C.STATUSES.map(function (s) { return '<button type="button" data-step="' + s + '" aria-pressed="' + ((d.status || 'logged') === s) + '">' + C.STATUS_LABELS[s] + '</button>'; }).join('') + '</div></div>' +
+    fieldBlock(d, 'notes', 'ed-') +
+    '<div class="sec"><h3>Barcode label</h3><div style="max-width:260px">' + C.code128Svg(d.itemId, { style: 'width:100%;height:48px' }) + '</div><div class="mono small">' + esc(d.itemId) + '</div></div>';
+  var foot = '<button class="btn primary" data-save>Save</button><button class="btn" data-close>Cancel</button><span class="grow"></span>' + (isNew ? '' : '<button class="btn danger" data-del>Delete</button>');
+  var sh = openSheet(isNew ? 'New item' : 'Item ' + d.itemId, body, foot);
+  var el = sh.el;
+  function strip() {
+    var s = $('#edStrip', el), h = '';
+    (d.photoIds || []).forEach(function (pid) { h += '<img alt="Item photo" data-pid="' + esc(pid) + '" data-act2="bigPhoto">'; });
+    if (!(d.photoIds || []).length && d.thumb) h += '<img alt="Item thumbnail" src="' + d.thumb + '" title="Small synced thumbnail; the full photo is on the device that took it">';
+    h += '<label class="addph" role="button" tabindex="0">+ Photo<input type="file" accept="image/*" capture="environment" class="hide" id="edPhoto"></label>';
+    s.innerHTML = h; hydrateThumbs(s);
+    $('#edPhoto', el).onchange = function (e) {
+      var file = e.target.files && e.target.files[0]; if (!file) return;
+      fileToPhoto(file).then(function (ph) {
+        var pid = 'it-' + d.uid + '-' + C.uid();
+        return DB.put('photos', ph.blob, pid).then(function () {
+          d.photoIds = (d.photoIds || []).concat([pid]);
+          if (!d.thumb) return loadImage(ph.blob).then(function (img) { d.thumb = makeThumb(img); });
+        });
+      }).then(strip).catch(function (err) { toast('Photo not saved: ' + (err && err.message || err)); });
+    };
+  }
+  strip();
+  el.addEventListener('input', onEdit); el.addEventListener('change', onEdit);
+  function onEdit(e) {
+    var t = e.target; if (!t.dataset || !t.dataset.ef) return;
+    var r = readField(t); d[r.f] = r.v;
+    if (d.review && d.review[r.f]) { delete d.review[r.f]; unflag(el, r.f); }
+    if (r.f === 'category' && C.IT_CATEGORIES[r.v] && !d.dataErased && S.set.autoIT) { d.dataErased = 'needed'; var de = $('#ed-dataErased', el); if (de) de.value = 'needed'; }
+  }
+  el.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act],[data-act2],[data-step],[data-save],[data-del]'); if (!b) return;
+    if (b.dataset.step) { d.status = b.dataset.step; $$('#edSteps button', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); return; }
+    if (b.dataset.act === 'confirmField') { delete d.review[b.dataset.f]; unflag(el, b.dataset.f); return; }
+    if (b.dataset.act === 'clearDup') { delete d.dupOf; detach(b.closest('.statusbox')); return; }
+    if (b.dataset.act2 === 'bigPhoto') { photoUrl(b.dataset.pid).then(function (u) { if (u) openSheet('Photo', '<img src="' + u + '" alt="Item photo" style="width:100%;border-radius:10px">'); }); return; }
+    if (b.hasAttribute('data-save')) {
+      d.qty = Math.max(1, Math.round(+d.qty) || 1);
+      if (hadFlags && !needsReview(d) && (d.status || 'logged') === 'logged') d.status = 'reviewed';
+      S.doc.items[d.uid] = touch(d); sh.close(); toast('Saved ' + d.itemId); changed();
+    }
+    if (b.hasAttribute('data-del')) {
+      askConfirm('Delete ' + d.itemId + '? Teammates will see it removed after the next sync.', 'Delete', true).then(function (ok) {
+        if (!ok) return; var it = S.doc.items[d.uid]; it.deletedAt = now(); touch(it); sh.close(); toast('Deleted ' + d.itemId); changed();
+      });
+    }
+  });
+  return sh;
+}
+function unflag(root, f) {
+  var w = root.querySelector('[data-fw="' + f + '"]'); if (!w) return;
+  w.classList.remove('unsure'); var c = w.querySelector('.fldhead > span'); if (c) detach(c);
+}
+function dupText(it) {
+  var o = S.doc.items[it.dupOf];
+  return o && !o.deletedAt ? o.itemId + ' ' + (o.description || '') : String(it.dupOf);
+}
+function addDestination(cb) {
+  var sh = openSheet('New destination', '<label class="lbl" for="ndl">Destination name</label><input type="text" id="ndl" autofocus placeholder="For example Rhatigan Student Center 201">', '<button class="btn primary" data-ok>Add</button><button class="btn" data-close>Cancel</button>');
+  function go() {
+    var v = $('#ndl', sh.el).value.trim(); if (!v) return;
+    var p = project(), d = { uid: C.uid(), label: v };
+    p.destinations = (p.destinations || []).concat([d]); touch(p); persist(); if (window.Sync) Sync.dirty();
+    sh.close(); cb(d);
+  }
+  sh.el.querySelector('[data-ok]').onclick = go;
+  $('#ndl', sh.el).onkeydown = function (e) { if (e.key === 'Enter') go(); };
+}
+
+/* ---------- review queue ---------- */
+function reviewQueue() {
+  var order = {}; rooms().forEach(function (r, i) { order[r.uid] = i; });
+  return items().filter(needsReview).sort(function (a, b) {
+    var ra = order[a.roomUid] == null ? 1e6 : order[a.roomUid], rb = order[b.roomUid] == null ? 1e6 : order[b.roomUid];
+    return ra - rb || (b.loggedAt - a.loggedAt) || String(a.itemId).localeCompare(String(b.itemId));
+  });
+}
+function renderReview() {
+  var q = reviewQueue();
+  if (!q.length) return '<div class="card empty"><h2>Nothing to review</h2><p>Every item has been checked. AI captures land here with their uncertain fields tinted amber.</p></div>';
+  var cur = q.filter(function (i) { return i.uid === S.revUid; })[0] || q[0]; S.revUid = cur.uid;
+  var idx = q.indexOf(cur), fl = flags(cur);
+  var h = '<div class="row between" style="margin-bottom:.5rem"><b>' + (idx + 1) + ' of ' + q.length + ' to review</b><span class="small muted">Enter confirms and moves on</span></div>' +
+    '<div class="rcard" id="rcard"><div class="top"><button class="bigthumb" data-act="revPhoto" aria-label="Show the room photo">' + thumbHtml(cur, 'bigthumb') + '</button><div style="min-width:0;flex:1">' +
+    '<div class="idtag">' + esc(cur.itemId) + '</div><div style="font-weight:700;font-size:1.1rem">' + esc(cur.description || '(no description)') + ((+cur.qty || 1) > 1 ? ' x ' + (+cur.qty) : '') + '</div>' +
+    '<div class="small muted">' + esc(roomLabel(cur.roomUid)) + (cur.make || cur.model ? ' &middot; ' + esc([cur.make, cur.model].filter(Boolean).join(' ')) : '') + '</div>' +
+    (cur.dupOf ? '<div style="margin-top:.3rem"><span class="pill amber">Possible duplicate of ' + esc(dupText(cur)) + '</span></div>' : '') +
+    (cur.notes ? '<div class="small" style="margin-top:.3rem">' + esc(cur.notes) + '</div>' : '') + '</div></div>' +
+    '<div class="grid2" style="margin-top:.5rem">' + fl.map(function (f) { return FIELD_LABELS[f] ? fieldBlock(cur, f, 'rv-') : ''; }).join('') + '</div>' +
+    '<div class="row" style="margin-top:.8rem"><button class="btn primary" data-act="revConfirm">Confirm all</button><button class="btn" data-act="revNext">Next</button>' +
+    '<button class="btn" data-act="revMerge">Merge</button><button class="btn" data-act="edit" data-uid="' + cur.uid + '">Full editor</button><button class="btn danger" data-act="revDelete">Delete</button></div></div>';
+  var lastR = null;
+  h += '<div class="rlist card" style="padding:.4rem .6rem"><b class="small">Queue by room</b>' + q.slice(0, 300).map(function (i) {
+    var hd = i.roomUid !== lastR ? '<div class="bldg" style="margin:.6rem 0 .2rem">' + esc(roomLabel(i.roomUid)) + '</div>' : ''; lastR = i.roomUid;
+    return hd + '<button data-act="revGo" data-uid="' + i.uid + '" class="' + (i.uid === cur.uid ? 'cur' : '') + '"><span class="idtag">' + esc(i.itemId) + '</span> <span style="flex:1">' + esc(i.description || '(no description)') + '</span><span class="pill amber">' + flags(i).length + '</span></button>';
+  }).join('') + (q.length > 300 ? '<div class="small muted">and ' + (q.length - 300) + ' more</div>' : '') + '</div>';
+  return h;
+}
+function revApply(confirmAll) {
+  var it = S.doc.items[S.revUid]; if (!it) return;
+  $$('#rcard [data-ef]').forEach(function (el) {
+    var r = readField(el);
+    if (String(it[r.f] == null ? '' : it[r.f]) !== String(r.v)) { it[r.f] = r.v; if (it.review) delete it.review[r.f]; }
+  });
+  if (confirmAll) { it.review = {}; if ((it.status || 'logged') === 'logged') it.status = 'reviewed'; }
+  touch(it);
+}
+function revMove(step) {
+  var q = reviewQueue(), i = -1;
+  for (var k = 0; k < q.length; k++) if (q[k].uid === S.revUid) i = k;
+  if (i < 0) { S.revUid = null; return; }
+  S.revUid = q.length ? q[(i + step + q.length) % q.length].uid : null;
+}
+function afterReview() {
+  var card = $('#rcard'); if (!card) return;
+  card.addEventListener('change', function (e) {
+    var t = e.target; if (!t.dataset || !t.dataset.ef) return;
+    if (t.dataset.ef === 'destinationUid' || t.dataset.ef === 'disposition') { /* handled on confirm */ }
+  });
+  card.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'BUTTON') { e.preventDefault(); reviewConfirm(); }
+  });
+  if (window.matchMedia && window.matchMedia('(min-width:720px)').matches) { var f = card.querySelector('[data-ef]'); if (f) f.focus(); }
+}
+function reviewConfirm() {
+  var before = S.revUid; revApply(true); var q = reviewQueue();
+  S.revUid = q.length ? q[0].uid : null;
+  var nextIdx = 0; q.forEach(function (x, i) { if (x.uid === before) nextIdx = i; });
+  toast('Confirmed ' + (S.doc.items[before] || {}).itemId); changed();
+}
+function reviewMerge() {
+  var cur = S.doc.items[S.revUid]; if (!cur) return;
+  var cands = roomItems(cur.roomUid).filter(function (i) { return i.uid !== cur.uid; });
+  if (cur.dupOf && S.doc.items[cur.dupOf] && cands.indexOf(S.doc.items[cur.dupOf]) < 0) cands.unshift(S.doc.items[cur.dupOf]);
+  cands.sort(function (a, b) { return (b.uid === cur.dupOf) - (a.uid === cur.dupOf); });
+  var sh = openSheet('Merge ' + cur.itemId + ' into', '<p class="small muted">Pick the item this one duplicates. The other item keeps its values, gains any fields this one has that it lacks, and gets its photos. ' + esc(cur.itemId) + ' is then deleted.</p>' +
+    (cands.length ? '<div class="list">' + cands.map(function (c) { return '<button class="btn" style="justify-content:flex-start;text-align:left" data-into="' + c.uid + '"><span class="idtag">' + esc(c.itemId) + '</span>&nbsp;' + esc(c.description) + (c.uid === cur.dupOf ? ' <span class="pill amber">suggested</span>' : '') + '</button>'; }).join('') + '</div>' : '<p>No other items in this room.</p>'));
+  sh.el.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-into]'); if (!b) return;
+    var into = S.doc.items[b.dataset.into];
+    ['description', 'make', 'model', 'tag', 'serial', 'condition', 'disposition', 'destinationUid', 'destNote', 'techName', 'tdx', 'origCost', 'thumb'].forEach(function (f) { if (!into[f] && cur[f]) into[f] = cur[f]; });
+    if (cur.notes) into.notes = into.notes ? into.notes + ' ' + cur.notes : cur.notes;
+    into.photoIds = (into.photoIds || []).concat(cur.photoIds || []);
+    if (into.dupOf === cur.uid) delete into.dupOf;
+    touch(into); cur.deletedAt = now(); touch(cur); S.revUid = null; sh.close(); toast('Merged into ' + into.itemId); changed();
+  });
+}
+
+/* ---------- photo viewer with box, crop to one item ---------- */
+function openViewer(capUid, photoNo, item) {
+  DB.get('captures', capUid).then(function (cap) {
+    var pid = cap && cap.photoIds[photoNo - 1];
+    return (pid ? DB.get('photos', pid) : Promise.resolve(null)).then(function (blob) {
+      if (!blob) {
+        openSheet('Room photo', (item && item.thumb ? '<img src="' + item.thumb + '" alt="" style="width:160px;border-radius:10px">' : '') + '<p>The room photo is on the device that took it. Only the small thumbnail syncs.</p>');
+        return;
+      }
+      return loadImage(blob).then(function (img) { viewerSheet(cap, photoNo, img, item); });
+    });
+  });
+}
+function viewerSheet(cap, photoNo, img, item) {
+  var body = '<p class="small muted">' + (item ? 'The amber box is where Claude saw ' + esc(item.itemId) + '. ' : '') + 'Drag a box around one object, then tap Identify to have Claude look at just that part.</p>' +
+    (cap.photoIds.length > 1 ? '<div class="row" style="margin-bottom:.4rem">' + cap.photoIds.map(function (p, i) { return '<button class="btn' + (i + 1 === photoNo ? ' primary' : '') + '" data-ph="' + (i + 1) + '">Photo ' + (i + 1) + '</button>'; }).join('') + '</div>' : '') +
+    '<div class="viewer"><canvas id="vcv"></canvas></div><div id="vstat" class="statusbox hide"></div>';
+  var sh = openSheet('Photo ' + photoNo, body, '<button class="btn primary" data-ident disabled>' + (item ? 'Identify and replace ' + esc(item.itemId) : 'Identify as new item') + '</button><button class="btn" data-close>Close</button>');
+  var cv = $('#vcv', sh.el), ctx = cv.getContext('2d'), W = img.naturalWidth, H = img.naturalHeight;
+  var sc = Math.min(1, 1200 / Math.max(W, H)); cv.width = Math.round(W * sc); cv.height = Math.round(H * sc);
+  var sel = null, drag = null;
+  function draw() {
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    ctx.lineWidth = Math.max(3, cv.width / 250);
+    if (item && item.bbox && item.bbox.photo === photoNo) { ctx.strokeStyle = '#E0A526'; ctx.strokeRect(item.bbox.x * cv.width, item.bbox.y * cv.height, item.bbox.w * cv.width, item.bbox.h * cv.height); }
+    if (sel) { ctx.strokeStyle = '#C8401A'; ctx.setLineDash([10, 6]); ctx.strokeRect(sel.x * cv.width, sel.y * cv.height, sel.w * cv.width, sel.h * cv.height); ctx.setLineDash([]); }
+  }
+  draw();
+  function pt(e) { var r = cv.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
+  cv.addEventListener('pointerdown', function (e) { drag = pt(e); sel = null; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', function (e) { if (!drag) return; var p = pt(e); sel = { x: Math.min(drag.x, p.x), y: Math.min(drag.y, p.y), w: Math.abs(p.x - drag.x), h: Math.abs(p.y - drag.y) }; draw(); });
+  cv.addEventListener('pointerup', function () { drag = null; if (sel && (sel.w < 0.02 || sel.h < 0.02)) sel = null; draw(); sh.el.querySelector('[data-ident]').disabled = !sel; });
+  sh.el.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ph]');
+    if (b) { sh.close(); openViewer(cap.uid, +b.dataset.ph, item); return; }
+    if (e.target.closest('[data-ident]') && sel) {
+      var btn = e.target.closest('[data-ident]'); btn.disabled = true;
+      var st = $('#vstat', sh.el); st.classList.remove('hide', 'err'); st.textContent = 'Asking Claude about that object...';
+      identifyOne(img, sel, cap, photoNo, item).then(function (it) { sh.close(); toast(it.itemId + ' updated from the crop'); changed(); })
+        .catch(function (err) { st.classList.add('err'); st.textContent = errText(err); btn.disabled = false; });
+    }
+  });
+}
+
+/* ---------- Claude ---------- */
+var SYSTEM_PROMPT = [
+  'You are inventorying one room of a facility that is closing. People will use your list to tag, move, transfer or dispose of every asset, so accuracy matters more than completeness of guesses.',
+  'List every distinct physical asset worth tracking: furniture, equipment, computers, monitors, printers, AV gear, appliances, shelving and storage, lab equipment, and notable supplies. Skip building fixtures that stay with the building (built-in cabinets, light fixtures, outlets, doors, windows, sinks, whiteboards screwed to walls) unless the hint says otherwise.',
+  'Group identical, interchangeable items into one entry with a quantity, for example 24 identical stacking chairs or 6 matching lab stools. Never group computers, monitors, printers, or anything with a visible property tag: list each one separately.',
+  'Do not invent tag or serial numbers. Report one only if it is legible in the photo, and give its confidence honestly. If you cannot read it, leave it blank with confidence 0.',
+  'If the same object appears in more than one photo, list it once and name every photo it appears in. Give one bounding box for the clearest view, as fractions of that photo\'s width and height (x and y are the top left corner).',
+  'If a list of items already found is provided, do not repeat them; set possibleDuplicateOf to the matching ID only if you are unsure whether something is the same object.',
+  'Confidence is a number from 0 to 1 for each field: how sure you are that the value is right. Use below 0.75 whenever a person should double check.',
+  'category must be one of: ' + C.CATEGORIES.join(', ') + '. condition must be one of: ' + C.CONDITIONS.join(', ') + '. isIT is true for computers, laptops, monitors, printers, servers, network gear, tablets and anything that may hold data.',
+  'suggestedDisposition must be one of: Transfer, Surplus, Dispose, Return to department, Keep. Base it on condition and type: usable furniture and equipment usually Transfer, broken or obsolete items Surplus or Dispose.',
+  'Return only one JSON object, no prose and no code fences, in exactly this shape:',
+  '{"items":[{"description":"","make":"","model":"","category":"","qty":1,"condition":"","tag":"","serial":"","isIT":false,"suggestedDisposition":"","photos":[1],"bbox":{"photo":1,"x":0,"y":0,"w":0,"h":0},"confidence":{"description":0,"make":0,"model":0,"qty":0,"condition":0,"tag":0,"serial":0,"category":0},"possibleDuplicateOf":null,"note":""}],"roomNotes":""}'
+].join('\n');
+function ApiError(msg, code) { this.message = msg; this.code = code; }
+function errText(e) { return (e && e.message) || String(e); }
+async function callClaude(content, maxTokens) {
+  if (!window.AppKeys) throw new ApiError('The key ring did not load. Check your connection and reload.');
+  var key = await window.AppKeys.get();
+  if (!key) throw new ApiError('No Claude API key. Add one in Settings to use AI capture. You can still add items by hand and scan.', 'nokey');
+  if (!window.AppModels) throw new ApiError('The model list did not load. Check your connection and reload.');
+  var model = await window.AppModels.get(S.set.tier || 'sonnet');
+  var body = { model: model, max_tokens: maxTokens || 12000, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: content }] };
+  var th = window.AppModels.thinking ? window.AppModels.thinking(model) : undefined;
+  if (th) body.thinking = th;
+  for (var attempt = 0; attempt < 2; attempt++) {
+    var r;
+    try {
+      r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(body) });
+    } catch (e) { throw new ApiError('Network error reaching Claude. Your photos are kept; try again when you have signal.', 'net'); }
+    if (r.status === 401) throw new ApiError('Claude rejected the API key (401). Check or replace it in Settings.', 'auth');
+    if (r.status === 429) throw new ApiError('Claude is rate limiting this key (429). Wait a minute and tap Analyze again; your photos are kept.', 'rate');
+    if (r.status >= 500) throw new ApiError('Claude is having trouble (' + r.status + '). Your photos are kept; try again shortly.', 'server');
+    var data = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new ApiError('Claude returned an error: ' + ((data.error && data.error.message) || r.status), 'api');
+    if (data.stop_reason === 'max_tokens' && attempt === 0) { body.max_tokens = 20000; continue; }
+    return window.AppModels.text ? window.AppModels.text(data) : (data.content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join('\n');
+  }
+  throw new ApiError('The reply was cut off twice. Try fewer photos per capture.', 'long');
+}
+async function askForItems(content) {
+  var text = await callClaude(content);
+  var norm = C.normalizeAI(text, { dispositions: disps(), autoIT: S.set.autoIT });
+  if (!norm) {
+    text = await callClaude(content.concat([{ type: 'text', text: 'Return only the JSON object.' }]));
+    norm = C.normalizeAI(text, { dispositions: disps(), autoIT: S.set.autoIT });
+  }
+  if (!norm) throw new ApiError('Claude did not return a readable item list. Tap Analyze to try again.', 'parse');
+  return norm;
+}
+async function imgBlock(blob) { return { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await blobToB64(blob) } }; }
+
+async function runCapture(cap, status, keep) {
+  var r = room(cap.roomUid), blobs = [];
+  for (var i = 0; i < cap.photoIds.length; i++) { var b = await DB.get('photos', cap.photoIds[i]); if (!b) throw new ApiError('A photo from this capture is missing on this device.'); blobs.push(b); }
+  var found = (keep || []).map(function (u) { return S.doc.items[u]; }).filter(Boolean), created = [], imgs = {};
+  for (var start = 0; start < blobs.length; start += 4) {
+    var batch = blobs.slice(start, start + 4), content = [];
+    status('Sending photos ' + (start + 1) + ' to ' + (start + batch.length) + ' of ' + blobs.length + ' to Claude...');
+    for (var j = 0; j < batch.length; j++) { content.push({ type: 'text', text: 'Photo ' + (start + j + 1) }); content.push(await imgBlock(batch[j])); }
+    var instr = 'Room: ' + roomLabel(r.uid) + '.' + (cap.hint ? '\nHint from the person logging: ' + cap.hint : '') +
+      '\nPhotos are numbered as labeled above; use those numbers in photos and bbox.photo.';
+    var already = found.concat(created);
+    if (already.length) instr += '\nAlready found in this room (do not list again): ' + already.map(function (x) { return x.itemId + ' ' + x.description + ((+x.qty || 1) > 1 ? ' x' + x.qty : ''); }).join('; ');
+    content.push({ type: 'text', text: instr + '\nList the items now as the JSON object.' });
+    var norm = await askForItems(content);
+    status('Saving ' + plural(norm.items.length, 'item') + '...');
+    for (var k = 0; k < norm.items.length; k++) {
+      var ni = norm.items[k], it = newItem({ roomUid: r.uid, source: 'ai', captureUid: cap.uid });
+      ['description', 'make', 'model', 'category', 'qty', 'condition', 'tag', 'serial', 'disposition', 'dataErased', 'confidence', 'review'].forEach(function (f) { it[f] = ni[f]; });
+      it.notes = ni.note || '';
+      if (ni.bbox && ni.bbox.photo >= 1 && ni.bbox.photo <= blobs.length) {
+        it.bbox = ni.bbox;
+        var pi = ni.bbox.photo - 1;
+        if (!imgs[pi]) imgs[pi] = await loadImage(blobs[pi]);
+        var crop = C.padBox(ni.bbox, 0.1);
+        it.thumb = makeThumb(imgs[pi], crop);
+        var full = await canvasBlob(drawScaled(imgs[pi], 1568, crop), 0.8), pid = 'it-' + it.uid + '-0';
+        await DB.put('photos', full, pid); it.photoIds = [pid];
+      }
+      var pool = roomItems(r.uid).concat(created);
+      var dup = null;
+      if (ni.possibleDuplicateOf) {
+        var key = C.normKey(ni.possibleDuplicateOf);
+        pool.forEach(function (c) { if (!dup && (C.normKey(c.itemId) === key || C.normKey(c.description) === key)) dup = c.uid; });
+      }
+      dup = dup || C.findDuplicate(it, pool);
+      if (dup) it.dupOf = dup;
+      S.doc.items[it.uid] = it; created.push(it);
+    }
+    if (norm.roomNotes) cap.roomNotes = norm.roomNotes;
+  }
+  cap.itemUids = found.map(function (x) { return x.uid; }).concat(created.map(function (x) { return x.uid; }));
+  await DB.put('captures', cap);
+  Object.keys(imgs).forEach(function (k) { URL.revokeObjectURL(imgs[k].src); });
+  return created;
+}
+async function identifyOne(img, sel, cap, photoNo, item) {
+  var cv = drawScaled(img, 1568, sel), blob = await canvasBlob(cv, 0.85);
+  var content = [{ type: 'text', text: 'Photo 1' }, await imgBlock(blob), { type: 'text', text: 'Identify this one item. It is a crop from a photo of ' + roomLabel(cap.roomUid) + '. Return the JSON object with exactly one entry in items, with bbox covering the whole photo.' }];
+  var norm = await askForItems(content), ni = norm.items[0];
+  if (!ni) throw new ApiError('Claude could not identify an item in that box. Try a larger box.');
+  var it = item ? S.doc.items[item.uid] : newItem({ roomUid: cap.roomUid, source: 'ai', captureUid: cap.uid });
+  ['description', 'make', 'model', 'category', 'qty', 'condition', 'tag', 'serial', 'confidence', 'review'].forEach(function (f) { it[f] = ni[f]; });
+  if (!item) { it.disposition = ni.disposition; it.dataErased = ni.dataErased; it.notes = ni.note || ''; }
+  else it.review = Object.assign({}, ni.review, { disposition: true });
+  it.bbox = { photo: photoNo, x: sel.x, y: sel.y, w: sel.w, h: sel.h };
+  it.thumb = makeThumb(img, C.padBox(it.bbox, 0.05));
+  var pid = 'it-' + it.uid + '-' + C.uid(); await DB.put('photos', blob, pid);
+  it.photoIds = [pid].concat((it.photoIds || []).filter(function (p) { return p !== pid; }));
+  touch(it); S.doc.items[it.uid] = it;
+  if (!item) { cap.itemUids = (cap.itemUids || []).concat([it.uid]); await DB.put('captures', cap); }
+  return it;
+}
+
+function startCapture(roomUid) {
+  if (!window.AppKeys) { toast('The key ring did not load. Reload with a connection to use AI capture.'); return; }
+  if (!window.AppKeys.has()) {
+    window.AppKeys.get().then(function (k) { if (k) toast('Key saved. Tap Capture room again.'); });
+    return;
+  }
+  var files = [];
+  var body = '<p class="small muted">Take or choose 1 to 6 photos that together show the whole room. Overlap is fine; Claude lists each object once.</p>' +
+    '<div class="row"><label class="btn primary" style="flex:1">Take photo<input type="file" accept="image/*" capture="environment" class="hide" id="capCam"></label>' +
+    '<label class="btn" style="flex:1">Choose photos<input type="file" accept="image/*" multiple class="hide" id="capPick"></label></div>' +
+    '<div class="photos-pick" id="capPrev"></div>' +
+    '<label class="lbl" for="capHint">Hint (optional)</label><textarea id="capHint" placeholder="Lab bench along north wall, 12 stools; the gray cabinet is built in"></textarea>' +
+    '<div id="capStat" class="statusbox hide"></div>';
+  var sh = openSheet('Capture ' + roomLabel(roomUid), body, '<button class="btn primary" id="capGo" disabled>Analyze</button><button class="btn" data-close>Cancel</button>');
+  var el = sh.el, busy = false, cap = null;
+  function prev() {
+    var p = $('#capPrev', el); clearKids(p);
+    files.forEach(function (f, i) {
+      var d = document.createElement('div'); d.innerHTML = '<img alt="Photo ' + (i + 1) + '"><button aria-label="Remove photo ' + (i + 1) + '" data-rm="' + i + '">&times;</button>';
+      d.querySelector('img').src = URL.createObjectURL(f); p.appendChild(d);
+    });
+    $('#capGo', el).disabled = !files.length || busy;
+  }
+  function add(list) {
+    for (var i = 0; i < list.length; i++) { if (files.length >= 6) { toast('Up to 6 photos per capture. Start another capture for the rest.'); break; } files.push(list[i]); }
+    cap = null; prev();
+  }
+  $('#capCam', el).onchange = function (e) { add(e.target.files); e.target.value = ''; };
+  $('#capPick', el).onchange = function (e) { add(e.target.files); e.target.value = ''; };
+  el.addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (b && !busy) { files.splice(+b.dataset.rm, 1); cap = null; prev(); } });
+  $('#capGo', el).onclick = async function () {
+    var st = $('#capStat', el); busy = true; $('#capGo', el).disabled = true; st.classList.remove('hide', 'err');
+    function status(m) { st.textContent = m; }
+    try {
+      if (!cap) {
+        status('Preparing photos...');
+        cap = { uid: C.uid(), roomUid: roomUid, photoIds: [], hint: '', createdAt: now(), itemUids: [] };
+        for (var i = 0; i < files.length; i++) {
+          var ph = await fileToPhoto(files[i]), pid = 'cap-' + cap.uid + '-' + (i + 1);
+          await DB.put('photos', ph.blob, pid); cap.photoIds.push(pid);
+        }
+      }
+      cap.hint = $('#capHint', el).value.trim();
+      await DB.put('captures', cap);
+      var made = await runCapture(cap, status);
+      persist(); if (window.Sync) Sync.dirty();
+      sh.close(); S.tab = 'review'; S.revUid = made.length ? made[0].uid : null; render();
+      toast(plural(made.length, 'item') + ' found. Check the amber fields.', 4500);
+    } catch (err) {
+      st.classList.add('err'); st.textContent = errText(err); busy = false; $('#capGo', el).disabled = false;
+      if (err && err.code === 'nokey') { /* user declined key sheet */ }
+    }
+  };
+}
+async function rerunCapture(capUid) {
+  var cap = await DB.get('captures', capUid); if (!cap) return;
+  var ok = await askConfirm('Run this capture again? Items from it that are still unreviewed are replaced; reviewed ones are kept and passed along so they are not listed twice.', 'Re-run');
+  if (!ok) return;
+  var keep = [], drop = [];
+  (cap.itemUids || []).forEach(function (u) { var it = S.doc.items[u]; if (!it || it.deletedAt) return; if (needsReview(it) && (it.status || 'logged') === 'logged') drop.push(it); else keep.push(u); });
+  var sh = openSheet('Re-running capture', '<div class="statusbox" id="rrStat">Starting...</div>', '', { noClose: true });
+  try {
+    var made = await runCapture(cap, function (m) { $('#rrStat', sh.el).textContent = m; }, keep);
+    drop.forEach(function (it) { it.deletedAt = now(); touch(it); });
+    sh.close(); toast(plural(made.length, 'new item') + ' from the re-run.'); changed();
+  } catch (err) {
+    $('#rrStat', sh.el).classList.add('err'); $('#rrStat', sh.el).textContent = errText(err);
+    var c = document.createElement('div'); c.className = 'foot'; c.innerHTML = '<button class="btn" data-close>Close</button>'; sh.el.querySelector('.sheet').appendChild(c);
+  }
+}
+async function viewCapture(capUid) {
+  var cap = await DB.get('captures', capUid); if (!cap) return;
+  var sh = openSheet('Capture photos', '<p class="small muted">Tap a photo to view it and drag a box around something Claude missed.</p><div class="photos-pick" id="vcp"></div>');
+  for (var i = 0; i < cap.photoIds.length; i++) {
+    var u = await photoUrl(cap.photoIds[i]), d = document.createElement('div');
+    d.innerHTML = '<img alt="Photo ' + (i + 1) + '" style="cursor:pointer" data-open="' + (i + 1) + '">'; if (u) d.querySelector('img').src = u;
+    $('#vcp', sh.el).appendChild(d);
+  }
+  sh.el.addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (b) { sh.close(); openViewer(cap.uid, +b.dataset.open, null); } });
+}
+
+/* ---------- barcode scanning ---------- */
+var ZXING_URL = 'https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/iife/reader/index.js';
+var zxingP = null;
+function loadZxing() {
+  if (window.ZXingWASM) return Promise.resolve(window.ZXingWASM);
+  if (zxingP) return zxingP;
+  zxingP = new Promise(function (res, rej) {
+    var s = document.createElement('script'); s.src = ZXING_URL; s.async = true;
+    s.onload = function () { window.ZXingWASM ? res(window.ZXingWASM) : rej(new Error('scanner library missing')); };
+    s.onerror = function () { zxingP = null; rej(new Error('Could not load the scanner library.')); };
+    document.head.appendChild(s);
+  });
+  return zxingP;
+}
+function beep() {
+  try {
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    var a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 1760; g.gain.value = 0.15;
+    o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.12); setTimeout(function () { a.close(); }, 400);
+  } catch (e) { /* ignore */ }
+  try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) { /* ignore */ }
+}
+function findByCode(code) {
+  var k = C.normKey(code); if (!k) return null;
+  var its = items(), f = ['itemId', 'tag', 'serial'];
+  for (var i = 0; i < f.length; i++) for (var j = 0; j < its.length; j++) if (C.normKey(its[j][f[i]]) === k) return its[j];
+  return null;
+}
+function openScan(onCode) {
+  if ($('#scan')) return;
+  var el = document.createElement('div'); el.id = 'scan';
+  el.innerHTML = '<video playsinline muted autoplay></video><div class="frame"></div><div class="scanhead"><b>Scan a tag or label</b><button class="btn" data-x>Close</button></div>' +
+    '<div class="scanbar"><div id="scanMsg" class="small">Starting camera...</div><div class="inl"><input type="text" id="scanType" placeholder="Or type a tag, serial or item ID" autocomplete="off" class="mono" aria-label="Type a code"><button class="btn primary" data-go>Go</button></div><div id="scanAct"></div></div>';
+  document.body.appendChild(el);
+  var video = el.querySelector('video'), stream = null, timer = null, stopped = false, cv = document.createElement('canvas');
+  function msg(m) { $('#scanMsg').textContent = m; }
+  function stop() { stopped = true; clearTimeout(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); }
+  function close() { stop(); detach(el); }
+  function got(text) {
+    if (stopped) return; text = String(text || '').trim(); if (!text) return;
+    beep(); stop(); onCode(text, close, function (html) { $('#scanAct').innerHTML = html; msg('Read: ' + text); });
+  }
+  el.addEventListener('click', function (e) {
+    if (e.target.closest('[data-x]')) close();
+    if (e.target.closest('[data-go]')) { var v = $('#scanType').value.trim(); if (v) { stopped = false; got(v); } }
+  });
+  $('#scanType').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var v = e.target.value.trim(); if (v) { stopped = false; got(v); } } });
+  el.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('No camera here. Type the number below.'); return; }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }).then(function (s) {
+    if (stopped) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    stream = s; video.srcObject = s; return video.play().catch(function () {});
+  }).then(function () {
+    if (stopped || !stream) return;
+    var want = ['code_128', 'code_39', 'qr_code', 'ean_13'];
+    var native = window.BarcodeDetector && window.BarcodeDetector.getSupportedFormats ? window.BarcodeDetector.getSupportedFormats().catch(function () { return []; }) : Promise.resolve([]);
+    return native.then(function (fmts) {
+      if (fmts.indexOf('code_128') >= 0) {
+        var det = new window.BarcodeDetector({ formats: want.filter(function (f) { return fmts.indexOf(f) >= 0; }) });
+        msg('Point the camera at the barcode.');
+        (function loop() { if (stopped) return; det.detect(video).then(function (r) { if (r && r[0]) got(r[0].rawValue); else timer = setTimeout(loop, 200); }).catch(function () { timer = setTimeout(loop, 300); }); })();
+        return;
+      }
+      msg('Loading the scanner...');
+      return loadZxing().then(function (Z) {
+        msg('Point the camera at the barcode.');
+        (function loop() {
+          if (stopped) return;
+          var w = video.videoWidth, h = video.videoHeight;
+          if (!w) { timer = setTimeout(loop, 200); return; }
+          var sc = Math.min(1, 1000 / w); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+          var ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(video, 0, 0, cv.width, cv.height);
+          Z.readBarcodes(ctx.getImageData(0, 0, cv.width, cv.height), { formats: ['Code128', 'Code39', 'QRCode', 'EAN13'], tryHarder: true, maxNumberOfSymbols: 1 })
+            .then(function (r) { if (r && r[0] && r[0].isValid !== false && r[0].text) got(r[0].text); else timer = setTimeout(loop, 200); })
+            .catch(function () { timer = setTimeout(loop, 400); });
+        })();
+      });
+    });
+  }).catch(function (err) {
+    var denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
+    msg(denied ? 'Camera permission is off for this site. Type the number below, or allow the camera in your browser settings.' : 'Camera not available (' + errText(err) + '). Type the number below.');
+  });
+}
+function scanLookup() {
+  openScan(function (code, close, show) {
+    var hit = findByCode(code);
+    if (hit) { close(); openEditor(hit.uid); return; }
+    show('<p>No item has <b class="mono">' + esc(code) + '</b> as its ID, tag or serial.</p><label class="lbl" for="scanRoom" style="color:#ccc">Room</label><select id="scanRoom">' + roomOpts(S.roomUid || '') + '</select>' +
+      '<div class="row" style="margin-top:.4rem"><button class="btn primary" id="scanNew">Create item with this tag</button><button class="btn" id="scanAgain">Scan again</button></div>');
+    $('#scanNew').onclick = function () { var ru = $('#scanRoom').value; close(); openEditor(null, newItem({ tag: code, roomUid: ru, source: 'scan' })); };
+    $('#scanAgain').onclick = function () { close(); scanLookup(); };
+  });
+}
+
+/* ---------- print ---------- */
+var REPORTS = [
+  { id: 'transfer', name: 'Transfer List', note: 'Grouped by destination, with Received by signature lines for each.' },
+  { id: 'disposal', name: 'Disposal List', note: 'Property Control form format: 13 lines per page, grouped by disposition code.' },
+  { id: 'inventory', name: 'Room Inventory', note: 'Room by room with photos (full photos only from the device that took them).' },
+  { id: 'review', name: 'Needs Review', note: 'Flagged items and fields for a clipboard walk-through.' },
+  { id: 'labels', name: 'Barcode labels', note: 'Code 128 labels on Avery sheets. Print at 100 percent (Actual size), no headers and footers.' }
+];
+function pfSet(k) { S.pf[k] = S.pf[k] || {}; return S.pf[k]; }
+function printList() {
+  var pf = S.pf, has = function (k) { return pf[k] && Object.keys(pf[k]).some(function (x) { return pf[k][x]; }); };
+  var list = items().filter(function (i) {
+    if (has('rooms') && !pf.rooms[i.roomUid]) return false;
+    if (has('disps') && !pf.disps[i.disposition || '-']) return false;
+    if (has('dests') && !pf.dests[i.destinationUid || '-']) return false;
+    if (has('stats') && !pf.stats[i.status || 'logged']) return false;
+    return true;
+  });
+  if (S.printReport === 'labels' && S.labelsSelOnly && Object.keys(S.sel).length) list = items().filter(function (i) { return S.sel[i.uid]; });
+  var order = {}; rooms().forEach(function (r, ix) { order[r.uid] = ix; });
+  return list.sort(function (a, b) { return ((order[a.roomUid] == null ? 1e6 : order[a.roomUid]) - (order[b.roomUid] == null ? 1e6 : order[b.roomUid])) || String(a.itemId).localeCompare(String(b.itemId), undefined, { numeric: true }); });
+}
+function filtersText() {
+  var parts = [], pf = S.pf;
+  function on(k) { return pf[k] ? Object.keys(pf[k]).filter(function (x) { return pf[k][x]; }) : []; }
+  if (on('rooms').length) parts.push('Rooms: ' + on('rooms').map(roomLabel).join(', '));
+  if (on('disps').length) parts.push('Dispositions: ' + on('disps').map(function (c) { return c === '-' ? 'Not set' : dispLabel(c); }).join(', '));
+  if (on('dests').length) parts.push('Destinations: ' + on('dests').map(function (u) { return u === '-' ? 'Not set' : destLabel(u); }).join(', '));
+  if (on('stats').length) parts.push('Status: ' + on('stats').map(function (s) { return C.STATUS_LABELS[s]; }).join(', '));
+  return parts.join('; ') || 'All items';
+}
+function checkList(key, list) {
+  var set = pfSet(key);
+  return '<div class="filters">' + list.map(function (o) { return '<label class="check"><input type="checkbox" data-pf="' + key + '" value="' + esc(o.v) + '"' + (set[o.v] ? ' checked' : '') + '>' + esc(o.l) + '</label>'; }).join('') + '</div>';
+}
+function renderPrint() {
+  var p = project(), list = printList(), rep = S.printReport, nsel = Object.keys(S.sel).length;
+  var h = '<div class="card"><h2>Print and export</h2><div class="list">' + REPORTS.map(function (r) {
+    return '<label class="check" style="align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;background:' + (rep === r.id ? 'var(--accent-soft)' : 'var(--surface)') + '"><input type="radio" name="rp" data-rp="' + r.id + '"' + (rep === r.id ? ' checked' : '') + '><span><b>' + r.name + '</b><br><span class="small muted">' + r.note + '</span></span></label>';
+  }).join('') + '</div></div>';
+  h += '<div class="card"><h2>Which items</h2>' +
+    '<details><summary class="check" style="cursor:pointer">Rooms</summary>' + checkList('rooms', rooms().map(function (r) { return { v: r.uid, l: roomLabel(r.uid) }; })) + '</details>' +
+    '<details><summary class="check" style="cursor:pointer">Dispositions</summary>' + checkList('disps', [{ v: '-', l: 'Not set' }].concat(disps().map(function (d) { return { v: d.code, l: dispLabel(d.code) }; }))) + '</details>' +
+    '<details><summary class="check" style="cursor:pointer">Destinations</summary>' + checkList('dests', [{ v: '-', l: 'Not set' }].concat((p.destinations || []).map(function (d) { return { v: d.uid, l: d.label }; }))) + '</details>' +
+    '<details><summary class="check" style="cursor:pointer">Statuses</summary>' + checkList('stats', C.STATUSES.map(function (s) { return { v: s, l: C.STATUS_LABELS[s] }; })) + '</details>' +
+    '<p class="small muted">Nothing checked in a group means all of that group. Now: ' + esc(filtersText()) + '.</p></div>';
+  h += '<div class="card">';
+  if (rep === 'disposal') {
+    var pages = C.disposalPages(list, disps());
+    h += '<label class="check"><input type="checkbox" data-opt="origCost"' + (S.set.origCost ? ' checked' : '') + '>Print original cost (normally left for Property Control)</label>' +
+      '<label class="check"><input type="checkbox" data-opt="prefillCode"' + (S.set.prefillCode ? ' checked' : '') + '>Pre-fill the warehouse Disposition column with the code</label>' +
+      '<p class="small muted">' + plural(pages.length, 'page') + ' of 13 lines, ' + plural(pages.reduce(function (n, x) { return n + x.rows.length; }, 0), 'item line') + ' with a disposal disposition.' + (p.contact && p.contact.name ? '' : ' Tip: add your name, extension and email in Edit project to pre-fill the footer.') + '</p>';
+  } else if (rep === 'labels') {
+    h += '<div class="grid2"><div><label class="lbl" for="lt">Label sheet</label><select id="lt" data-opt="labelTpl">' + opts(Object.keys(C.LABELS).map(function (k) { return { v: k, l: C.LABELS[k].name }; }), S.set.labelTpl) + '</select></div>' +
+      '<div><label class="lbl" for="ls">Start at label number</label><input type="number" id="ls" min="1" max="' + (C.LABELS[S.set.labelTpl].cols * C.LABELS[S.set.labelTpl].rows) + '" data-opt="labelStart" value="' + (S.set.labelStart || 1) + '"></div></div>' +
+      '<p class="small muted">Use Start at to skip labels already peeled off a partly used sheet (counting across rows from the top left).</p>' +
+      (nsel ? '<label class="check"><input type="checkbox" data-opt2="selOnly"' + (S.labelsSelOnly ? ' checked' : '') + '>Only the ' + nsel + ' items selected on the Items tab</label>' : '');
+  } else {
+    h += '<p class="small muted">' + plural(list.length, 'item line') + ' match.</p>';
+  }
+  if (rep !== 'disposal') h += '<p class="small muted">' + (rep === 'labels' ? plural(list.length, 'label') : '') + '</p>';
+  h += '<div class="row"><button class="btn primary" data-act="doPrint">Print or save as PDF</button><button class="btn" data-act="exportCsv">Export CSV (' + list.length + ')</button></div>' +
+    '<p class="small muted">In the print dialog choose Save as PDF to make a file. Letter paper, portrait.</p></div>';
+  return h;
+}
+function reportHead(name) {
+  var p = project();
+  return '<div class="ph"><h1>' + esc(name) + '</h1><div class="meta"><span><b>' + esc(p.name) + '</b></span>' + (p.facility ? '<span>Facility: ' + esc(p.facility) + '</span>' : '') + (p.department ? '<span>Department: ' + esc(p.department) + '</span>' : '') +
+    (p.closeoutDate ? '<span>Closeout: ' + esc(fmtDay(p.closeoutDate)) + '</span>' : '') + '<span>Generated ' + esc(fmtDate(now())) + ' by ' + esc(S.set.initials) + '</span><span>' + esc(filtersText()) + '</span></div></div>';
+}
+function sigLines(labels) { return '<div class="sig">' + labels.map(function (l) { return '<div><span>' + esc(l) + '</span></div>'; }).join('') + '</div>'; }
+function idTag(i) { return '<b>' + esc(i.itemId) + '</b>'; }
+function descCell(i) { return esc(i.description || '') + (i.make || i.model ? '<br><span style="font-size:7.5pt">' + esc([i.make, i.model].filter(Boolean).join(' ')) + '</span>' : ''); }
+function buildTransfer(list) {
+  var groups = C.groupTransfer(list, project()), h = '<div class="rp">' + reportHead('Transfer List');
+  if (!groups.length) h += '<p>No items with a Transfer or Return to department disposition match these filters.</p>';
+  var tq = 0, tl = 0;
+  groups.forEach(function (g) {
+    tq += g.qty; tl += g.items.length;
+    h += '<div class="grp"><h2>' + esc(g.title) + '</h2><table><thead><tr><th style="width:12%">Item ID</th><th style="width:14%">Tag or serial</th><th>Description</th><th style="width:5%">Qty</th><th style="width:8%">Cond.</th><th style="width:18%">From room</th><th style="width:9%">Status</th><th style="width:5%">OK</th></tr></thead><tbody>' +
+      g.items.map(function (i) { return '<tr><td>' + idTag(i) + '</td><td>' + esc(i.tag || i.serial || '') + '</td><td>' + descCell(i) + '</td><td>' + (+i.qty || 1) + '</td><td>' + esc(i.condition || '') + '</td><td>' + esc(roomLabel(i.roomUid)) + '</td><td>' + C.STATUS_LABELS[i.status || 'logged'] + '</td><td><span class="box"></span></td></tr>'; }).join('') +
+      '<tr><td colspan="8" class="tot">' + plural(g.items.length, 'line') + ', ' + plural(g.qty, 'piece') + '</td></tr></tbody></table>' +
+      '<div class="sigblk">' + sigLines(['Received by (print name)', 'Signature', 'Date']) + sigLines(['Receiving department', 'Phone or email', 'Date']) + '</div></div>';
+  });
+  h += '<p class="tot">Total: ' + plural(tl, 'line') + ', ' + plural(tq, 'piece') + '</p><div class="sigblk"><b>Released by</b>' + sigLines(['Requester (print name)', 'Signature', 'Date']) + sigLines(['Department head or supervisor', 'Signature', 'Date']) + '</div></div>';
+  return h;
+}
+function deText(v) { return v === 'Y' ? 'Y' : (v === 'N' || v === 'needed') ? 'N' : ''; }
+function buildDisposal(list) {
+  var p = project(), pages = C.disposalPages(list, disps()), c = p.contact || {}, dl = disps();
+  if (!pages.length) return '<div class="rp">' + reportHead('Disposal List') + '<p>No items with a disposal disposition match these filters.</p></div>';
+  var key = dl.filter(function (d) { return d.group === 'disposal'; }).map(function (d) { return '<div><b>' + esc(d.code) + '</b> ' + esc(d.label) + '</div>'; }).join('');
+  return pages.map(function (pg, n) {
+    var tdx = {}; pg.rows.forEach(function (i) { if (i.tdx) tdx[i.tdx] = 1; }); var tdxs = Object.keys(tdx);
+    var tech = {}; pg.rows.forEach(function (i) { if (i.techName) tech[i.techName] = 1; }); var techs = Object.keys(tech);
+    var rows = pg.rows.map(function (i) {
+      var com = [i.condition, i.notes].filter(Boolean).join('. ');
+      if (i.disposition === 'P') com = 'Auction. ' + com; if (i.disposition === 'F') com = 'Sold. ' + com;
+      return '<tr><td class="mono" style="font-size:7.5pt">' + esc(i.tag || i.serial || '') + '<br><span style="font-size:6.5pt">' + esc(i.itemId) + '</span></td><td>' + esc(C.disposalItemText(i)) + '</td><td style="text-align:center">' + deText(i.dataErased) + '</td><td style="font-size:7.5pt">' + esc(com.slice(0, 90)) + '</td>' +
+        '<td class="shade">' + (S.set.origCost && i.origCost ? esc(i.origCost) : '') + '</td><td class="shade" style="text-align:center">' + (S.set.prefillCode ? esc(i.disposition) : '') + '</td></tr>';
+    });
+    for (var e = pg.rows.length; e < 13; e++) rows.push('<tr><td></td><td></td><td></td><td></td><td class="shade"></td><td class="shade"></td></tr>');
+    var pd = p.plantDispose;
+    return '<div class="pg rp dsp"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5pt solid #000;padding-bottom:3pt"><div><h1 style="font-size:13pt">Disposal List (Property Control form format)</h1><div style="font-size:8pt">' + esc(p.name) + (p.facility ? ' &middot; ' + esc(p.facility) : '') + '</div></div>' +
+      '<div style="text-align:right;font-size:8pt">Disposition group: <b>' + esc(pg.code) + ' ' + esc(pg.label) + '</b>' + (pg.parts > 1 ? ' (' + pg.part + ' of ' + pg.parts + ')' : '') + '</div></div>' +
+      '<div class="q">Do you need the physical plant to dispose of the item(s)? <span class="yn' + (pd === 'Y' ? ' on' : '') + '">Y</span><span class="yn' + (pd === 'N' ? ' on' : '') + '">N</span></div>' +
+      '<table><colgroup><col style="width:15%"><col style="width:33%"><col style="width:8%"><col style="width:22%"><col style="width:11%"><col style="width:11%"></colgroup><thead><tr><th>Property Number (serial if no property number)</th><th>Item to be Disposed (description, make, model)</th><th>Data Erased Y/N</th><th>Comments</th><th class="shade">Original Cost (PC use only)</th><th class="shade">Disposition (warehouse use)</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
+      '<div class="ff"><div>' + esc(fmtDay(todayStr()).replace(/^\w+, /, '')) + '<span>Date</span></div><div>' + esc(c.name || '') + '<span>Name (print)</span></div><div>' + esc(c.ext || '') + '<span>Ext.</span></div><div>' + esc(c.email || '') + '<span>Email</span></div></div>' +
+      '<div class="ff" style="grid-template-columns:1.4fr 2fr 1fr;margin-top:16pt"><div>' + esc(p.department || '') + '<span>Dept. Requesting Disposal</span></div><div><span>Dept. Head or Supervisor Signature</span></div><div><span>Date</span></div></div>' +
+      '<div class="tech"><b>Computer Data and Program Removal Acknowledgment.</b> <span style="font-size:7.5pt">I certify that all data and licensed programs have been removed from the computer equipment listed above.</span>' +
+      '<div class="ff" style="grid-template-columns:2fr 1fr 1.2fr;margin-top:8pt;margin-bottom:10pt"><div>' + (techs.length === 1 ? esc(techs[0]) : '') + '<span>Computer Technician Signature</span></div><div><span>Date</span></div><div>' + (tdxs.length === 1 ? esc(tdxs[0]) : '') + '<span>TDX Ticket#</span></div></div></div>' +
+      '<div class="key"><b>Disposition codes</b>' + key + '</div><div class="pgno">Page ' + (n + 1) + ' of ' + pages.length + '</div></div>';
+  }).join('');
+}
+async function buildInventory(list) {
+  var h = '<div class="rp">' + reportHead('Room Inventory'), byRoom = {}, order = [];
+  list.forEach(function (i) { var k = i.roomUid || ''; if (!byRoom[k]) { byRoom[k] = []; order.push(k); } byRoom[k].push(i); });
+  for (var r = 0; r < order.length; r++) {
+    var ri = byRoom[order[r]], q = 0;
+    h += '<div class="grp"><h2>' + esc(roomLabel(order[r])) + '</h2><table><thead><tr><th style="width:1in">Photo</th><th>Item</th><th style="width:20%">Disposition</th><th style="width:10%">Status</th></tr></thead><tbody>';
+    for (var k = 0; k < ri.length; k++) {
+      var i = ri[k], src = i.thumb || '';
+      if (i.photoIds && i.photoIds[0]) { var u = await photoUrl(i.photoIds[0]); if (u) src = u; }
+      q += (+i.qty || 1);
+      h += '<tr><td>' + (src ? '<img class="rt" src="' + src + '" alt="">' : '') + '</td><td>' + idTag(i) + (i.tag ? ' &middot; Tag ' + esc(i.tag) : '') + (i.serial ? ' &middot; S/N ' + esc(i.serial) : '') + '<br>' + descCell(i) + '<br>Qty ' + (+i.qty || 1) + (i.condition ? ' &middot; ' + esc(i.condition) : '') + ' &middot; ' + esc(i.category || '') +
+        (i.notes ? '<br><i>' + esc(i.notes) + '</i>' : '') + '</td><td>' + esc(dispLabel(i.disposition) || 'Not set') + (i.destinationUid ? '<br>To: ' + esc(destLabel(i.destinationUid)) : '') + (i.dataErased === 'needed' ? '<br>Data erase needed' : '') + '</td><td>' + C.STATUS_LABELS[i.status || 'logged'] + (needsReview(i) ? '<br>Needs review' : '') + '</td></tr>';
+    }
+    h += '<tr><td colspan="4" class="tot">' + plural(ri.length, 'line') + ', ' + plural(q, 'piece') + '</td></tr></tbody></table></div>';
+  }
+  if (!order.length) h += '<p>No items match these filters.</p>';
+  return h + '<div class="sigblk">' + sigLines(['Inventoried by (print name)', 'Signature', 'Date']) + sigLines(['Department head or supervisor', 'Signature', 'Date']) + '</div></div>';
+}
+function buildReview(list) {
+  var fl = list.filter(needsReview), h = '<div class="rp">' + reportHead('Needs Review'), last = null;
+  if (!fl.length) return h + '<p>Nothing needs review in these filters.</p></div>';
+  fl.forEach(function (i) {
+    if (i.roomUid !== last) { if (last !== null) h += '</tbody></table></div>'; h += '<div class="grp"><h2>' + esc(roomLabel(i.roomUid)) + '</h2><table><thead><tr><th style="width:12%">Item ID</th><th style="width:28%">Item</th><th>Check these fields (current value)</th><th style="width:22%">Corrections</th><th style="width:5%">OK</th></tr></thead><tbody>'; last = i.roomUid; }
+    h += '<tr><td>' + idTag(i) + '</td><td>' + descCell(i) + (i.dupOf ? '<br>Possible duplicate of ' + esc(dupText(i)) : '') + '</td><td>' + flags(i).map(function (f) {
+      var v = f === 'disposition' ? dispLabel(i[f]) : f === 'destinationUid' ? destLabel(i[f]) : f === 'roomUid' ? roomLabel(i[f]) : i[f];
+      return '<span class="flag">' + esc(FIELD_LABELS[f] || f) + ': ' + esc(v || 'blank') + '</span>';
+    }).join('<br>') + '</td><td></td><td><span class="box"></span></td></tr>';
+  });
+  return h + '</tbody></table></div>' + '<div class="sigblk">' + sigLines(['Checked by (print name)', 'Signature', 'Date']) + '</div></div>';
+}
+function buildLabels(list) {
+  var tpl = C.LABELS[S.set.labelTpl] || C.LABELS['5160'], lay = C.labelLayout(tpl.id, list.length, S.set.labelStart || 1), sheets = [];
+  list.forEach(function (i, n) {
+    var p = lay[n]; if (!sheets[p.page]) sheets[p.page] = '';
+    var pad = tpl.id === '5167' ? 0.05 : 0.09, w = tpl.w - pad * 2, inner = '';
+    if (tpl.id === '5167') {
+      inner = C.code128Svg(i.itemId, { style: 'width:' + w + 'in;height:0.27in' }) + '<div class="lid" style="font-size:7pt;margin-top:.02in;text-align:center">' + esc(i.itemId) + '</div>';
+    } else {
+      var big = tpl.id === '5163', bh = big ? 0.7 : 0.36;
+      inner = C.code128Svg(i.itemId, { style: 'width:' + w + 'in;height:' + bh + 'in' }) +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:.03in"><span class="lid" style="font-size:' + (big ? 18 : 11) + 'pt">' + esc(i.itemId) + '</span>' + (i.tag ? '<span style="font-size:' + (big ? 10 : 7) + 'pt">Tag ' + esc(i.tag) + '</span>' : '') + '</div>' +
+        '<div class="ld" style="font-size:' + (big ? 10 : 7) + 'pt">' + esc(String(i.description || '').slice(0, big ? 44 : 28)) + ((+i.qty || 1) > 1 ? ' x' + (+i.qty) : '') + '</div>' +
+        '<div class="ld" style="font-size:' + (big ? 9 : 6.5) + 'pt">' + esc(roomLabel(i.roomUid)) + '</div>';
+    }
+    sheets[p.page] += '<div class="lab" style="left:' + p.x + 'in;top:' + p.y + 'in;width:' + p.w + 'in;height:' + p.h + 'in;padding:' + (tpl.id === '5167' ? '0.04in ' : '0.07in ') + pad + 'in">' + inner + '</div>';
+  });
+  return sheets.map(function (s) { return '<div class="lsheet">' + (s || '') + '</div>'; }).join('');
+}
+async function doPrint() {
+  var list = printList(), rep = S.printReport, root = $('#print-root'), html;
+  if (rep === 'transfer') html = buildTransfer(list);
+  else if (rep === 'disposal') html = buildDisposal(list);
+  else if (rep === 'inventory') html = await buildInventory(list);
+  else if (rep === 'review') html = buildReview(list);
+  else { if (!list.length) { toast('No items to label.'); return; } html = buildLabels(list); }
+  root.innerHTML = html;
+  $('#pageStyle').textContent = rep === 'labels' ? '@page{size:letter portrait;margin:0}' :
+    rep === 'disposal' ? '@page{size:letter portrait;margin:.35in .35in .3in}' :
+      '@page{size:letter portrait;margin:.45in .4in .55in;@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:8pt}}';
+  await Promise.all($$('img', root).map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); }));
+  window.print();
+  if (rep === 'labels') {
+    var todo = list.filter(function (i) { return statusIdx(i) < 2; });
+    if (todo.length) askConfirm('Mark the ' + plural(todo.length, 'labeled item') + ' as Tagged once the labels are on?', 'Mark tagged').then(function (ok) {
+      if (!ok) return; todo.forEach(function (i) { i.status = 'tagged'; touch(i); }); changed(); toast(plural(todo.length, 'item') + ' marked tagged');
+    });
+  }
+}
+function exportCsv() {
+  var list = printList(), p = project();
+  var head = ['itemId', 'tag', 'serial', 'description', 'make', 'model', 'category', 'qty', 'condition', 'disposition', 'dispositionLabel', 'building', 'room', 'destination', 'destNote', 'dataErased', 'techName', 'tdx', 'origCost', 'notes', 'status', 'needsReview', 'possibleDuplicateOf', 'source', 'loggedBy', 'loggedAt', 'updatedBy', 'updatedAt', 'uid'];
+  var rows = list.map(function (i) {
+    var r = room(i.roomUid) || {};
+    return [i.itemId, i.tag, i.serial, i.description, i.make, i.model, i.category, i.qty, i.condition, i.disposition, dispLabel(i.disposition), r.building || '', r.name || '', destLabel(i.destinationUid), i.destNote, i.dataErased, i.techName, i.tdx, i.origCost, i.notes, i.status,
+      flags(i).join(' '), i.dupOf ? dupText(i) : '', i.source, i.loggedBy, i.loggedAt ? new Date(i.loggedAt).toISOString() : '', i.updatedBy, i.updatedAt ? new Date(i.updatedAt).toISOString() : '', i.uid];
+  });
+  download('closeout-' + String(p.name).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + todayStr() + '.csv', C.buildCsv(head, rows), 'text/csv');
+}
+
+/* ---------- project setup ---------- */
+function openProject(uid) {
+  var p = uid ? JSON.parse(JSON.stringify(S.doc.projects[uid])) : { uid: C.uid(), name: '', facility: '', department: '', closeoutDate: '', dispositions: C.wsuDispositions(), destinations: [], plantDispose: '', contact: { name: '', ext: '', email: '' }, createdAt: now() };
+  var dests = (p.destinations || []).slice();
+  var body = '<label class="lbl" for="pjName">Project name</label><input type="text" id="pjName" value="' + esc(p.name) + '" placeholder="Old Town closeout" autofocus>' +
+    '<div class="grid2"><div><label class="lbl" for="pjFac">Facility</label><input type="text" id="pjFac" value="' + esc(p.facility) + '" placeholder="WSU Old Town"></div>' +
+    '<div><label class="lbl" for="pjDept">Department</label><input type="text" id="pjDept" value="' + esc(p.department) + '"></div>' +
+    '<div><label class="lbl" for="pjDate">Closeout date</label><input type="date" id="pjDate" value="' + esc(p.closeoutDate) + '"></div>' +
+    '<div><label class="lbl" for="pjPlant">Physical plant to dispose?</label><select id="pjPlant">' + opts([{ v: 'Y', l: 'Yes' }, { v: 'N', l: 'No' }], p.plantDispose, 'Not decided') + '</select></div></div>' +
+    '<div class="sec"><h3>Contact for the Disposal List footer</h3><div class="grid3"><div><label class="lbl" for="pjCN">Name</label><input type="text" id="pjCN" value="' + esc(p.contact && p.contact.name) + '"></div>' +
+    '<div><label class="lbl" for="pjCX">Ext.</label><input type="text" id="pjCX" value="' + esc(p.contact && p.contact.ext) + '"></div><div><label class="lbl" for="pjCE">Email</label><input type="email" id="pjCE" value="' + esc(p.contact && p.contact.email) + '"></div></div></div>' +
+    '<div class="sec"><h3>Destinations</h3><p class="small muted">Where transferred items go, such as Rhatigan Student Center 201 or Facilities warehouse.</p><div class="dl" id="pjDests"></div><button class="btn" type="button" id="pjAddDest" style="margin-top:.4rem">+ Destination</button></div>' +
+    (uid ? '' : '<div class="sec"><h3>Disposition list</h3><label class="check"><input type="radio" name="pjPre" value="wsu" checked>WSU preset (Transfer, Surplus, Dispose, Return, Keep, plus warehouse codes E F G J K P R T)</label><label class="check"><input type="radio" name="pjPre" value="gen">Generic (Transfer, Surplus, Dispose, Return to department, Keep)</label><p class="small muted">Edit the list later in Settings.</p></div>');
+  var foot = '<button class="btn primary" data-ok>' + (uid ? 'Save project' : 'Create project') + '</button><button class="btn" data-close>Cancel</button><span class="grow"></span>' + (uid ? '<button class="btn danger" data-delp>Delete project</button>' : '');
+  var sh = openSheet(uid ? 'Edit project' : 'New project', body, foot), el = sh.el;
+  function drawDests() {
+    $('#pjDests', el).innerHTML = dests.map(function (d, i) { return '<div class="destrow"><input type="text" data-di="' + i + '" value="' + esc(d.label) + '" aria-label="Destination ' + (i + 1) + '"><button class="btn" type="button" data-drm="' + i + '" aria-label="Remove destination">&times;</button></div>'; }).join('') || '<span class="small muted">None yet.</span>';
+  }
+  drawDests();
+  el.addEventListener('input', function (e) { if (e.target.dataset.di != null) dests[+e.target.dataset.di].label = e.target.value; });
+  $('#pjAddDest', el).onclick = function () { dests.push({ uid: C.uid(), label: '' }); drawDests(); var ins = $$('[data-di]', el); ins[ins.length - 1].focus(); };
+  el.addEventListener('click', function (e) {
+    var rm = e.target.closest('[data-drm]'); if (rm) { dests.splice(+rm.dataset.drm, 1); drawDests(); return; }
+    if (e.target.closest('[data-delp]')) {
+      askConfirm('Delete the project ' + p.name + ' with its rooms and items, for everyone who syncs it?', 'Delete project', true).then(function (ok) {
+        if (!ok) return; var t = now();
+        [S.doc.projects[uid]].concat(rooms(uid), items(uid)).forEach(function (r) { r.deletedAt = t; touch(r); });
+        S.set.project = (projects()[0] || {}).uid || ''; saveSet(); sh.close(); changed();
+      });
+      return;
+    }
+    if (e.target.closest('[data-ok]')) {
+      var name = $('#pjName', el).value.trim(); if (!name) { $('#pjName', el).focus(); toast('Give the project a name.'); return; }
+      p.name = name; p.facility = $('#pjFac', el).value.trim(); p.department = $('#pjDept', el).value.trim(); p.closeoutDate = $('#pjDate', el).value; p.plantDispose = $('#pjPlant', el).value;
+      p.contact = { name: $('#pjCN', el).value.trim(), ext: $('#pjCX', el).value.trim(), email: $('#pjCE', el).value.trim() };
+      p.destinations = dests.filter(function (d) { return d.label.trim(); }).map(function (d) { return { uid: d.uid, label: d.label.trim() }; });
+      if (!uid) { var pre = el.querySelector('[name=pjPre]:checked'); p.dispositions = pre && pre.value === 'gen' ? C.genericDispositions() : C.wsuDispositions(); }
+      S.doc.projects[p.uid] = touch(p); S.set.project = p.uid; saveSet(); sh.close();
+      if (!uid) { S.tab = 'rooms'; S.roomUid = null; }
+      changed();
+    }
+  });
+}
+
+/* ---------- settings ---------- */
+function docSize() { try { return JSON.stringify(C.stripLocal(S.doc)).length; } catch (e) { return 0; } }
+function fmtBytes(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function openSettings() {
+  var p = project(), dl = (p && p.dispositions ? p.dispositions : C.wsuDispositions()).map(function (d) { return { code: d.code, label: d.label, group: d.group }; });
+  var size = docSize();
+  var body = '<div class="sec" style="border:0;margin-top:0"><h3>You</h3><label class="lbl" for="stIni">Your initials (2 or 3 letters, used in item IDs and the logged-by field)</label><input type="text" id="stIni" maxlength="3" value="' + esc(S.set.initials) + '" style="max-width:120px;text-transform:uppercase"></div>' +
+    '<div class="sec"><h3>Claude (AI room capture)</h3><div id="keyMount"></div><p class="small muted">Without a key you can still add items by hand, scan and print. If someone gave you a key just for this closeout, choose This app only.</p>' +
+    '<div class="grid2"><div><label class="lbl" for="stTier">Model</label><select id="stTier"><option value="sonnet" data-model-tier="sonnet" data-note="fast, recommended"' + (S.set.tier !== 'opus' ? ' selected' : '') + '>Standard</option><option value="opus" data-model-tier="opus" data-note="sharpest, slower"' + (S.set.tier === 'opus' ? ' selected' : '') + '>Sharpest</option></select></div>' +
+    '<div><label class="check" style="margin-top:1.4rem"><input type="checkbox" id="stIT"' + (S.set.autoIT ? ' checked' : '') + '>Flag IT gear as Data Erased: needed</label></div></div></div>' +
+    '<div class="sec"><h3>Team sync</h3><p class="small muted">Uses the AppADay Sync Apps Script web app. The passphrase should be the one made for Closeout, so teammates only reach this app.</p>' +
+    '<label class="lbl" for="stUrl">Sync URL</label><input type="url" id="stUrl" value="' + esc(S.set.syncUrl) + '" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">' +
+    '<label class="lbl" for="stPass">Passphrase</label><div class="inl"><input type="password" id="stPass" value="' + esc(S.set.syncPass) + '" autocomplete="off"><button class="btn" type="button" id="stShow">Show</button></div>' +
+    '<div class="row" style="margin-top:.5rem"><button class="btn primary" type="button" id="stSync">Save and sync now</button><span class="small muted" id="stSyncMsg">' + esc(Sync.describe()) + '</span></div>' +
+    '<p class="small ' + (size > 10485760 ? '' : 'muted') + '" style="' + (size > 10485760 ? 'color:var(--bad);font-weight:700' : '') + '">Synced file is about ' + fmtBytes(size) + (size > 10485760 ? '. That is large; consider deleting old projects or removing thumbnails.' : '.') + '</p></div>' +
+    '<div class="sec"><h3>Labels</h3><label class="lbl" for="stTpl">Default label sheet</label><select id="stTpl">' + opts(Object.keys(C.LABELS).map(function (k) { return { v: k, l: C.LABELS[k].name }; }), S.set.labelTpl) + '</select></div>' +
+    (p ? '<div class="sec"><h3>Dispositions for ' + esc(p.name) + '</h3><p class="small muted">Code, label and group. Transfer group items need a destination and go on the Transfer List; disposal group items go on the Disposal List.</p><div class="dl" id="stDisp"></div>' +
+      '<div class="row" style="margin-top:.4rem"><button class="btn" type="button" id="stDAdd">+ Disposition</button><button class="btn" type="button" id="stDWsu">Load WSU preset</button><button class="btn" type="button" id="stDGen">Load generic preset</button></div></div>' : '') +
+    '<div class="sec"><h3>Backup</h3><div class="row"><button class="btn" type="button" id="stBack">Download JSON backup</button><label class="btn">Restore from file<input type="file" accept="application/json,.json" class="hide" id="stRest"></label></div>' +
+    '<label class="check"><input type="radio" name="stRM" value="merge" checked>Merge with what is here (newest edit wins)</label><label class="check"><input type="radio" name="stRM" value="replace">Replace everything here</label>' +
+    '<p class="small muted">Backups hold the ledger and thumbnails, not full photos.</p></div>';
+  var sh = openSheet('Settings', body, '<button class="btn primary" data-ok>Save</button><button class="btn" data-close>Close</button>'), el = sh.el;
+  if (window.AppKeys) window.AppKeys.mountSettings($('#keyMount', el)); else $('#keyMount', el).innerHTML = '<p class="small">The key ring did not load. Reload with a connection to add a key.</p>';
+  if (window.AppModels && window.AppModels.fill) window.AppModels.fill(el);
+  function drawD() {
+    var box = $('#stDisp', el); if (!box) return;
+    box.innerHTML = dl.map(function (d, i) {
+      return '<div class="disprow"><input type="text" data-dc="' + i + '" value="' + esc(d.code) + '" aria-label="Code" class="mono"><input type="text" data-dlb="' + i + '" value="' + esc(d.label) + '" aria-label="Label"><select data-dg="' + i + '" aria-label="Group">' + opts([{ v: 'transfer', l: 'Transfer' }, { v: 'disposal', l: 'Disposal' }, { v: 'keep', l: 'Keep' }], d.group) + '</select><button class="btn" type="button" data-drm="' + i + '" aria-label="Remove">&times;</button></div>';
+    }).join('');
+  }
+  drawD();
+  el.addEventListener('input', function (e) { var t = e.target; if (t.dataset.dc != null) dl[+t.dataset.dc].code = t.value.trim(); if (t.dataset.dlb != null) dl[+t.dataset.dlb].label = t.value; });
+  el.addEventListener('change', function (e) { var t = e.target; if (t.dataset.dg != null) dl[+t.dataset.dg].group = t.value; });
+  function saveAll() {
+    var ini = C.cleanInitials($('#stIni', el).value);
+    if (ini.length < 2) { toast('Initials need 2 or 3 letters.'); $('#stIni', el).focus(); return false; }
+    S.set.initials = ini; S.set.tier = $('#stTier', el).value; S.set.autoIT = $('#stIT', el).checked; S.set.labelTpl = $('#stTpl', el).value;
+    S.set.syncUrl = $('#stUrl', el).value.trim(); S.set.syncPass = $('#stPass', el).value; saveSet();
+    if (p) {
+      var clean = dl.filter(function (d) { return d.code && d.label.trim(); }).map(function (d) { return { code: d.code, label: d.label.trim(), group: d.group }; });
+      var codes = {}, dupe = clean.some(function (d) { if (codes[d.code]) return true; codes[d.code] = 1; return false; });
+      if (dupe) { toast('Each disposition code must be different.'); return false; }
+      if (JSON.stringify(clean) !== JSON.stringify(p.dispositions)) { p.dispositions = clean; touch(p); persist(); Sync.dirty(); }
+    }
+    return true;
+  }
+  el.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('[data-drm]')) { dl.splice(+t.closest('[data-drm]').dataset.drm, 1); drawD(); }
+    else if (t.id === 'stDAdd') { dl.push({ code: '', label: '', group: 'disposal' }); drawD(); }
+    else if (t.id === 'stDWsu') { dl = C.wsuDispositions(); drawD(); }
+    else if (t.id === 'stDGen') { dl = C.genericDispositions(); drawD(); }
+    else if (t.id === 'stShow') { var pi = $('#stPass', el); pi.type = pi.type === 'password' ? 'text' : 'password'; t.textContent = pi.type === 'password' ? 'Show' : 'Hide'; }
+    else if (t.id === 'stSync') { if (saveAll()) { $('#stSyncMsg', el).textContent = 'Syncing...'; Sync.run().then(function () { var m = $('#stSyncMsg', el); if (m) m.textContent = Sync.describe(); }); } }
+    else if (t.id === 'stBack') download('closeout-backup-' + todayStr() + '.json', JSON.stringify({ app: 'appaday-217-closeout', exportedAt: new Date().toISOString(), data: C.stripLocal(S.doc) }), 'application/json');
+    else if (t.closest('[data-ok]')) { if (saveAll()) { sh.close(); render(); toast('Settings saved'); } }
+  });
+  $('#stRest', el).onchange = function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var mode = el.querySelector('[name=stRM]:checked').value, r = new FileReader();
+    r.onload = function () {
+      var o; try { o = JSON.parse(r.result); } catch (x) { toast('That file is not valid JSON.'); return; }
+      var data = o && o.data && o.data.items ? o.data : o;
+      if (!data || !data.items || !data.projects) { toast('That file is not a Closeout backup.'); return; }
+      var go = function () {
+        S.doc = mode === 'replace' ? C.mergeDocs(null, data) : C.mergeDocs(S.doc, data);
+        if (mode === 'replace') { // replacing must also win on the server: bump timestamps
+          var t = now(); ['projects', 'rooms', 'items'].forEach(function (k) { for (var u in S.doc[k]) S.doc[k][u].updatedAt = t; });
+        }
+        if (!project()) S.set.project = (projects()[0] || {}).uid || ''; saveSet();
+        sh.close(); toast('Backup restored'); changed();
+      };
+      if (mode === 'replace') askConfirm('Replace everything on this device with the backup? Items not in the backup are lost here.', 'Replace', true).then(function (ok) { if (ok) go(); }); else go();
+    };
+    r.readAsText(f);
+  };
+}
+
+/* ---------- sync ---------- */
+function stable(o) {
+  if (Array.isArray(o)) return '[' + o.map(stable).join(',') + ']';
+  if (o && typeof o === 'object') return '{' + Object.keys(o).sort().filter(function (k) { return o[k] !== undefined; }).map(function (k) { return JSON.stringify(k) + ':' + stable(o[k]); }).join(',') + '}';
+  return JSON.stringify(o);
+}
+var Sync = window.Sync = (function () {
+  var busy = false, again = false, deb = null, state = 'off', msg = 'Sync is off. Add a sync URL and passphrase in Settings.';
+  function dot(s, m) {
+    state = s; msg = m || msg; var d = $('#syncDot'); d.className = 'syncdot' + (s === 'ok' ? ' ok' : s === 'pending' ? ' pending' : s === 'err' ? ' err' : s === 'busy' ? ' busy' : '');
+    $('#syncBtn').title = msg; $('#syncBtn').setAttribute('aria-label', 'Sync: ' + msg);
+  }
+  function on() { return !!(S.set.syncUrl && S.set.syncPass); }
+  function url(extra) { var u = S.set.syncUrl; return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'app=' + APP + '&pass=' + encodeURIComponent(S.set.syncPass) + (extra || ''); }
+  function bad(j) {
+    var e = j && j.error;
+    if (e === 'unauthorized') return 'The sync passphrase was not accepted. Check it in Settings.';
+    if (e === 'busy') return 'The sync server was busy. It will try again.';
+    return 'Sync error: ' + e;
+  }
+  async function getJson(u, init) {
+    var r = await fetch(u, init); if (!r.ok) throw new Error('Sync server answered ' + r.status + '.');
+    var t = await r.text(); try { return JSON.parse(t); } catch (e) { throw new Error('The sync URL did not return JSON. Check that it ends in /exec and the web app is deployed for Anyone.'); }
+  }
+  async function run() {
+    if (!on()) { dot('off', 'Sync is off. Add a sync URL and passphrase in Settings.'); return; }
+    if (busy) { again = true; return; }
+    busy = true; dot('busy', 'Syncing...');
+    try {
+      for (var tries = 0; tries < 3; tries++) {
+        var j = await getJson(url());
+        if (j.error) throw new Error(bad(j));
+        var remote = j.data && j.data.items ? j.data : null;
+        var before = stable(C.stripLocal(S.doc));
+        var merged = C.mergeDocs(S.doc, remote);
+        var mergedStr = stable(C.stripLocal(merged));
+        S.doc = merged; persist();
+        if (mergedStr !== before) { if (!project()) { S.set.project = (projects()[0] || {}).uid || ''; saveSet(); } render(); }
+        if (remote && stable(C.stripLocal(remote)) === mergedStr) { S.meta.lastRev = j.rev; S.meta.dirty = false; break; }
+        var res = await getJson(S.set.syncUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: APP, pass: S.set.syncPass, baseRev: j.rev, data: C.stripLocal(merged) }) });
+        if (res.ok) { S.meta.lastRev = res.rev; S.meta.dirty = false; break; }
+        if (res.error !== 'conflict') throw new Error(bad(res));
+        if (tries === 2) throw new Error('Another device kept saving at the same moment. It will try again shortly.');
+      }
+      S.meta.lastSyncAt = now(); saveMeta();
+      dot(S.meta.dirty ? 'pending' : 'ok', 'Synced ' + fmtDate(S.meta.lastSyncAt));
+    } catch (e) {
+      dot('err', errText(e));
+    } finally {
+      busy = false;
+      if (again) { again = false; setTimeout(run, 300); }
+    }
+  }
+  async function poll() {
+    if (!on() || busy || document.visibilityState !== 'visible') return;
+    if (S.meta.dirty) return run();
+    try { var j = await getJson(url('&head=1')); if (!j.error && j.rev !== S.meta.lastRev) run(); } catch (e) { /* next poll */ }
+  }
+  setInterval(poll, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') run(); });
+  return {
+    run: run, poll: poll,
+    dirty: function () { S.meta.dirty = true; saveMeta(); if (!on()) return; dot('pending', 'Changes waiting to sync'); clearTimeout(deb); deb = setTimeout(run, 4000); },
+    describe: function () { return msg + (S.meta.lastSyncAt && state !== 'ok' ? ' Last sync ' + fmtDate(S.meta.lastSyncAt) + '.' : ''); },
+    state: function () { return state; },
+    init: function () { if (on()) { dot(S.meta.dirty ? 'pending' : 'ok', S.meta.lastSyncAt ? 'Synced ' + fmtDate(S.meta.lastSyncAt) : 'Ready to sync'); run(); } else dot('off'); }
+  };
+})();
+
+/* ---------- events ---------- */
+function act(b) {
+  var a = b.dataset.act, u = b.dataset.uid;
+  if (a === 'newProject') openProject(null);
+  else if (a === 'editProject') openProject(S.set.project);
+  else if (a === 'settings') openSettings();
+  else if (a === 'tab') { S.tab = b.dataset.tab; render(); }
+  else if (a === 'openRoom') { S.tab = 'rooms'; S.roomUid = u; render(); window.scrollTo(0, 0); }
+  else if (a === 'roomsBack') { S.roomUid = null; render(); }
+  else if (a === 'roomDone') { var r = S.doc.rooms[u]; r.status = r.status === 'done' ? 'open' : 'done'; touch(r); changed(); }
+  else if (a === 'addRooms') {
+    var bl = $('#addBldg').value.trim(), lines = $('#addRooms').value.split(/\r?\n/), n = 0, base = rooms().length;
+    lines.forEach(function (ln) {
+      ln = ln.trim(); if (!ln) return; var b2 = bl, nm = ln;
+      if (ln.indexOf('|') >= 0) { var parts = ln.split('|'); b2 = parts[0].trim(); nm = parts.slice(1).join('|').trim(); }
+      if (!nm) return;
+      var rr = touch({ uid: C.uid(), projectUid: S.set.project, building: b2, name: nm, floor: '', sort: base + n, status: 'open', deletedAt: 0 });
+      S.doc.rooms[rr.uid] = rr; n++;
+    });
+    if (!n) { toast('Type at least one room name.'); return; }
+    toast(plural(n, 'room') + ' added'); changed();
+  }
+  else if (a === 'editRoom') editRoom(u);
+  else if (a === 'capture') startCapture(u);
+  else if (a === 'addItem') { if (!rooms().length && !S.roomUid) { /* allow roomless */ } openEditor(null, newItem({ roomUid: u || S.roomUid || '' })); }
+  else if (a === 'edit') openEditor(u);
+  else if (a === 'viewCapture') viewCapture(u);
+  else if (a === 'rerun') rerunCapture(u);
+  else if (a === 'clearFilters') { S.f = {}; S.shown = PAGE; render(); }
+  else if (a === 'selAll') { filtered().forEach(function (i) { S.sel[i.uid] = 1; }); render(); }
+  else if (a === 'selNone') { S.sel = {}; render(); }
+  else if (a === 'more') { S.shown += PAGE; render(); }
+  else if (a === 'bulkApply') {
+    var f = $('#bulkField').value, v = $('#bulkVal').value, ids = Object.keys(S.sel);
+    ids.forEach(function (id) { var it = S.doc.items[id]; if (!it || it.deletedAt) return; it[f] = v; if (it.review) delete it.review[f]; touch(it); });
+    toast(plural(ids.length, 'item') + ' updated'); changed();
+  }
+  else if (a === 'printSel') { S.tab = 'print'; S.printReport = 'labels'; S.labelsSelOnly = true; render(); }
+  else if (a === 'revConfirm') reviewConfirm();
+  else if (a === 'revNext') { revApply(false); revMove(1); changed(); }
+  else if (a === 'revGo') { S.revUid = u; render(); }
+  else if (a === 'revMerge') { revApply(false); reviewMerge(); }
+  else if (a === 'revDelete') {
+    var it = S.doc.items[S.revUid];
+    askConfirm('Delete ' + it.itemId + ' ' + (it.description || '') + '?', 'Delete', true).then(function (ok) { if (!ok) return; revMove(1); it.deletedAt = now(); touch(it); if (S.revUid === it.uid) S.revUid = null; changed(); });
+  }
+  else if (a === 'revPhoto') { var ci = S.doc.items[S.revUid]; if (ci.captureUid && ci.bbox) openViewer(ci.captureUid, ci.bbox.photo, ci); else if (ci.photoIds && ci.photoIds[0]) photoUrl(ci.photoIds[0]).then(function (x) { if (x) openSheet('Photo', '<img src="' + x + '" alt="" style="width:100%;border-radius:10px">'); }); }
+  else if (a === 'confirmField') {
+    var card = b.closest('#rcard'); if (!card) return;
+    var ri = S.doc.items[S.revUid], inp = card.querySelector('[data-ef="' + b.dataset.f + '"]');
+    if (inp) { var rf = readField(inp); ri[rf.f] = rf.v; }
+    delete ri.review[b.dataset.f]; touch(ri); unflag(card, b.dataset.f); persist(); Sync.dirty();
+    if (!needsReview(ri)) { if ((ri.status || 'logged') === 'logged') ri.status = 'reviewed'; changed(); }
+  }
+  else if (a === 'doPrint') doPrint();
+  else if (a === 'exportCsv') exportCsv();
+}
+function editRoom(u) {
+  var r = S.doc.rooms[u];
+  var sh = openSheet('Edit room', '<label class="lbl" for="erN">Room</label><input type="text" id="erN" value="' + esc(r.name) + '"><div class="grid2"><div><label class="lbl" for="erB">Building</label><input type="text" id="erB" value="' + esc(r.building) + '"></div><div><label class="lbl" for="erF">Floor</label><input type="text" id="erF" value="' + esc(r.floor) + '"></div></div>',
+    '<button class="btn primary" data-ok>Save</button><button class="btn" data-close>Cancel</button><span class="grow"></span><button class="btn danger" data-del>Delete room</button>');
+  sh.el.addEventListener('click', function (e) {
+    if (e.target.closest('[data-ok]')) { r.name = $('#erN', sh.el).value.trim() || r.name; r.building = $('#erB', sh.el).value.trim(); r.floor = $('#erF', sh.el).value.trim(); touch(r); sh.close(); changed(); }
+    if (e.target.closest('[data-del]')) {
+      var n = roomItems(u).length;
+      askConfirm('Delete ' + r.name + (n ? ' and its ' + plural(n, 'item') : '') + '?', 'Delete', true).then(function (ok) {
+        if (!ok) return; var t = now(); r.deletedAt = t; touch(r); roomItems(u).forEach(function (i) { i.deletedAt = t; touch(i); }); S.roomUid = null; sh.close(); changed();
+      });
+    }
+  });
+}
+$('#view').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'addDest' || b.dataset.act === 'scanInto') return;
+  if (b.tagName === 'A') e.preventDefault();
+  act(b);
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-act="addDest"],[data-act="scanInto"]'); if (!b) return;
+  var target = document.getElementById(b.dataset.target);
+  if (b.dataset.act === 'addDest') addDestination(function (d) { if (!target) return; var o = document.createElement('option'); o.value = d.uid; o.textContent = d.label; target.appendChild(o); target.value = d.uid; target.dispatchEvent(new Event('change', { bubbles: true })); });
+  else openScan(function (code, close) { close(); if (target) { target.value = code; target.dispatchEvent(new Event('input', { bubbles: true })); } toast('Read ' + code); });
+});
+var qT;
+$('#view').addEventListener('input', function (e) {
+  var t = e.target;
+  if (t.id === 'q') { clearTimeout(qT); qT = setTimeout(function () { S.q = t.value; S.shown = PAGE; var pos = t.selectionStart; render(); var q = $('#q'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) { /* ignore */ } } }, 200); }
+});
+$('#view').addEventListener('change', function (e) {
+  var t = e.target;
+  if (t.dataset.f) { S.f[t.dataset.f] = t.value; S.shown = PAGE; render(); }
+  else if (t.dataset.sel) { if (t.checked) S.sel[t.dataset.sel] = 1; else delete S.sel[t.dataset.sel]; render(); }
+  else if (t.id === 'bulkField') { S.bulkField = t.value; $('#bulkVal').innerHTML = bulkValOpts(t.value); }
+  else if (t.dataset.rp) { S.printReport = t.dataset.rp; render(); }
+  else if (t.dataset.pf) { pfSet(t.dataset.pf)[t.value] = t.checked; render(); }
+  else if (t.dataset.opt) { var k = t.dataset.opt; S.set[k] = t.type === 'checkbox' ? t.checked : k === 'labelStart' ? Math.max(1, +t.value || 1) : t.value; saveSet(); render(); }
+  else if (t.dataset.opt2 === 'selOnly') { S.labelsSelOnly = t.checked; render(); }
+});
+$$('nav.tabs button').forEach(function (b) { b.addEventListener('click', function () { if (S.tab === b.dataset.tab && b.dataset.tab === 'rooms') S.roomUid = null; S.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }); });
+['#projSelWide', '#projSelNarrow'].forEach(function (s) {
+  $(s).addEventListener('change', function (e) {
+    var v = e.target.value;
+    if (v === '__new') { renderProjSel(); openProject(null); }
+    else if (v === '__edit') { renderProjSel(); openProject(S.set.project); }
+    else if (v) { S.set.project = v; S.roomUid = null; S.sel = {}; S.f = {}; S.pf = {}; saveSet(); render(); }
+  });
+});
+$('#gearBtn').addEventListener('click', openSettings);
+$('#scanBtn').addEventListener('click', function () { if (!project()) { toast('Create a project first.'); return; } scanLookup(); });
+$('#syncBtn').addEventListener('click', function () {
+  var sh = openSheet('Sync', '<p>' + esc(Sync.describe()) + '</p>', '<button class="btn primary" data-sn>Sync now</button><button class="btn" data-st>Settings</button><button class="btn" data-close>Close</button>');
+  sh.el.addEventListener('click', function (e) {
+    if (e.target.closest('[data-sn]')) { sh.close(); Sync.run(); }
+    if (e.target.closest('[data-st]')) { sh.close(); openSettings(); }
+  });
+});
+window.addEventListener('afterprint', function () { /* print root stays hidden on screen */ });
+
+/* ---------- start ---------- */
+function firstRun() {
+  var sh = openSheet('Welcome to Closeout', '<p>Closeout logs everything in a facility you are vacating, mostly from photos of each room, then prints transfer lists, disposal lists and barcode labels.</p>' +
+    '<label class="lbl" for="frIni">Your initials (2 or 3 letters)</label><input type="text" id="frIni" maxlength="3" autofocus style="max-width:140px;text-transform:uppercase" autocomplete="off">' +
+    '<p class="small muted">They start every item ID you create (AI-0042) and mark who logged each item.</p>', '<button class="btn primary" data-ok>Continue</button>', { noClose: true });
+  function go() {
+    var v = C.cleanInitials($('#frIni', sh.el).value);
+    if (v.length < 2) { toast('Please enter 2 or 3 letters.'); return; }
+    S.set.initials = v; saveSet(); sh.close(); render();
+    if (!projects().length) openProject(null);
+  }
+  sh.el.querySelector('[data-ok]').onclick = go;
+  $('#frIni', sh.el).onkeydown = function (e) { if (e.key === 'Enter') go(); };
+}
+if (!project() && projects().length) { S.set.project = projects()[0].uid; saveSet(); }
+render();
+Sync.init();
+if (!S.set.initials) firstRun();
+window.__closeout = { S: S, C: C, render: render, Sync: Sync };
+})();
+</script>
+</body>
+</html>
