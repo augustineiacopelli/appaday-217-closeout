@@ -151,15 +151,13 @@ table.t td.n,table.t th.n{text-align:right}
 .strip img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:0 0 auto;cursor:pointer}
 .addph{width:84px;height:84px;border:2px dashed var(--line2);border-radius:8px;display:grid;place-items:center;flex:0 0 auto;background:none;color:var(--muted);font-size:.8rem}
 
-.overlay{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:60;background:rgba(20,26,31,.5);display:flex;align-items:flex-end;justify-content:center}
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(20,26,31,.5);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + .6rem) .4rem 60vh}
 @media(min-width:720px){.overlay{align-items:center}}
-.sheet{background:var(--bg);width:100%;max-width:720px;max-height:calc(var(--vvh,100dvh) - 1rem);display:flex;flex-direction:column;overflow:hidden;border-radius:18px 18px 0 0;padding:0 1rem}
-.sheet .sb{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.sheet .sb:last-child{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
-@media(min-width:720px){.sheet{border-radius:18px}}
-.sheet .sh{flex:none;background:var(--bg);display:flex;align-items:center;gap:.5rem;padding:.7rem 0 .5rem;z-index:2;border-bottom:1px solid var(--line);margin-bottom:.5rem}
+.sheet{background:var(--bg);width:100%;max-width:720px;margin:0 auto;border-radius:18px;padding:0 1rem;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.sheet .sb:last-child{padding-bottom:1rem}
+.sheet .sh{position:sticky;top:0;border-radius:18px 18px 0 0;background:var(--bg);display:flex;align-items:center;gap:.5rem;padding:.7rem 0 .5rem;z-index:2;border-bottom:1px solid var(--line);margin-bottom:.5rem}
 .sheet .sh h2{flex:1;font-size:1.15rem}
-.sheet .foot{flex:none;background:var(--bg);padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom));display:flex;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:.4rem}
+.sheet .foot{background:var(--bg);padding:.6rem 0 .8rem;border-radius:0 0 18px 18px;display:flex;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:.4rem}
 .sec{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}
 .sec h3{font-size:1rem;margin-bottom:.3rem}
 #toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 1rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:#fff;padding:.6rem 1rem;border-radius:10px;z-index:90;max-width:92vw;font-size:.92rem;display:none}
@@ -911,15 +909,7 @@ function blobToB64(b) { return new Promise(function (res) { var r = new FileRead
 
 /* ---------- sheets ---------- */
 var sheets = [];
-function fitViewport() {
-  var v = window.visualViewport, r = document.documentElement.style;
-  if (!v) return;
-  r.setProperty('--vvh', v.height + 'px'); r.setProperty('--vvt', v.offsetTop + 'px');
-}
-if (window.visualViewport) { visualViewport.addEventListener('resize', fitViewport); visualViewport.addEventListener('scroll', fitViewport); }
-window.addEventListener('focus', fitViewport); document.addEventListener('visibilitychange', fitViewport);
 function openSheet(title, body, foot, opts) {
-  fitViewport();
   opts = opts || {};
   var ov = document.createElement('div');
   ov.className = 'overlay';
@@ -1533,7 +1523,6 @@ function startCapture(roomUid) {
       d.querySelector('img').src = URL.createObjectURL(f); p.appendChild(d);
     });
     $('#capGo', el).disabled = !files.length || busy;
-    fitViewport();
   }
   function add(list) {
     for (var i = 0; i < list.length; i++) { if (files.length >= 6) { toast('Up to 6 photos per capture. Start another capture for the rest.'); break; } files.push(list[i]); }
