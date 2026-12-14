@@ -43,7 +43,7 @@ h1,h2,h3{margin:0;line-height:1.2}
 header.top{position:sticky;top:0;z-index:30;background:rgba(246,243,238,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .hrow{display:flex;align-items:center;gap:.4rem;min-height:56px}
 .back{color:var(--muted);text-decoration:none;font-size:.85rem;min-height:44px;display:inline-flex;align-items:center;padding-right:.2rem;white-space:nowrap}
-.brand{font-weight:700;font-size:1.3rem;letter-spacing:.01em;white-space:nowrap}
+.brand{border:0;background:none;padding:0;color:inherit;cursor:pointer;font-family:inherit;font-weight:700;font-size:1.3rem;letter-spacing:.01em;white-space:nowrap}
 .brand b{color:var(--accent)}
 .grow{flex:1;min-width:0}
 .projsel{min-height:44px;max-width:100%;border:1px solid var(--line2);border-radius:10px;background:var(--surface);padding:0 .6rem;font-weight:600}
@@ -127,6 +127,9 @@ table.t td.n,table.t th.n{text-align:right}
 .bulkbar select,.bulkbar input{width:auto;flex:1;min-width:120px;color:var(--text)}
 .bulkbar .btn{color:var(--text)}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4rem;margin-top:.5rem}
+.roomnav{display:flex;gap:.4rem;align-items:center;padding:.4rem 0;margin-bottom:.4rem}
+.roomnav select{flex:1;min-width:0;min-height:44px}
+.roomnav .btn{min-height:44px;white-space:nowrap}
 .roomrow{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.3rem .3rem .3rem .7rem}
 .roomrow .open{flex:1;text-align:left;border:0;background:none;min-height:52px;padding:0}
 .roomrow.done{opacity:.75}
@@ -239,7 +242,7 @@ table.t td.n,table.t th.n{text-align:right}
   <div class="wrap">
     <div class="hrow">
       <a class="back" href="https://augustineiacopelli.github.io/appaday/" aria-label="Back to AppADay portfolio">&larr; AppADay</a>
-      <div class="brand"><b>Close</b>out</div>
+      <button class="brand" id="homeBtn" aria-label="Closeout home: dashboard" title="Dashboard"><b>Close</b>out</button>
       <div class="grow"><select class="projsel" id="projSelWide" aria-label="Project"></select></div>
       <button class="icon-btn" id="syncBtn" aria-label="Sync status" title="Sync status"><span class="syncdot" id="syncDot"></span></button>
       <button class="icon-btn with-label" id="scanBtn" aria-label="Scan a barcode" title="Scan a barcode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M14 8v8M17 8v8"/></svg></button>
@@ -1067,7 +1070,11 @@ function openAddRooms() {
 }
 function renderRoom() {
   var r = room(S.roomUid), ri = roomItems(r.uid).sort(function (a, b) { return b.loggedAt - a.loggedAt; });
-  var h = '<div class="row" style="margin-bottom:.6rem"><button class="btn ghost" data-act="roomsBack">&larr; All rooms</button></div>' +
+  var rs = rooms(), ix = rs.map(function (x) { return x.uid; }).indexOf(r.uid);
+  var h = '<div class="roomnav"><button class="btn primary" data-act="roomsBack" id="allRoomsBtn">&larr; All rooms</button>' +
+    '<select id="roomJump" aria-label="Switch room">' + rs.map(function (x, k) { var g = k === 0 || rs[k - 1].building !== x.building; return (g && k ? '</optgroup>' : '') + (g ? '<optgroup label="' + esc(x.building || 'No building') + '">' : '') + '<option value="' + x.uid + '"' + (x.uid === r.uid ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + (rs.length ? '</optgroup>' : '') + '</select>' +
+    '<button class="btn" data-act="openRoom" data-uid="' + (rs[ix - 1] || {}).uid + '" aria-label="Previous room"' + (ix > 0 ? '' : ' disabled') + '>&lsaquo;</button>' +
+    '<button class="btn" data-act="openRoom" data-uid="' + (rs[ix + 1] || {}).uid + '" aria-label="Next room"' + (ix >= 0 && ix < rs.length - 1 ? '' : ' disabled') + '>&rsaquo;</button></div>' +
     '<div class="card"><div class="row between"><div><div class="muted small">' + esc(r.building || '') + (r.floor ? ' &middot; floor ' + esc(r.floor) : '') + '</div><h2 style="margin:0">' + esc(r.name) + '</h2>' +
     '<div class="small muted">' + plural(ri.length, 'item line') + ', ' + ri.filter(needsReview).length + ' to review</div></div>' +
     '<button class="btn" data-act="editRoom" data-uid="' + r.uid + '">Edit room</button></div>' +
@@ -2134,7 +2141,7 @@ function act(b) {
   else if (a === 'settings') openSettings();
   else if (a === 'tab') { S.tab = b.dataset.tab; render(); }
   else if (a === 'openRoom') { S.tab = 'rooms'; S.roomUid = u; render(); window.scrollTo(0, 0); }
-  else if (a === 'roomsBack') { S.roomUid = null; render(); }
+  else if (a === 'roomsBack') { S.roomUid = null; render(); window.scrollTo(0, 0); }
   else if (a === 'roomDone') { var r = S.doc.rooms[u]; r.status = r.status === 'done' ? 'open' : 'done'; touch(r); changed(); }
   else if (a === 'addRooms') {
     var n = addRoomLines($('#addBldg').value.trim(), $('#addRooms').value);
@@ -2209,7 +2216,8 @@ $('#view').addEventListener('input', function (e) {
 });
 $('#view').addEventListener('change', function (e) {
   var t = e.target;
-  if (t.dataset.f) { S.f[t.dataset.f] = t.value; S.shown = PAGE; render(); }
+  if (t.id === 'roomJump') { S.tab = 'rooms'; S.roomUid = t.value; render(); window.scrollTo(0, 0); }
+  else if (t.dataset.f) { S.f[t.dataset.f] = t.value; S.shown = PAGE; render(); }
   else if (t.dataset.sel) { if (t.checked) S.sel[t.dataset.sel] = 1; else delete S.sel[t.dataset.sel]; render(); }
   else if (t.id === 'bulkField') { S.bulkField = t.value; $('#bulkVal').innerHTML = bulkValOpts(t.value); }
   else if (t.dataset.rp) { S.printReport = t.dataset.rp; render(); }
@@ -2217,7 +2225,8 @@ $('#view').addEventListener('change', function (e) {
   else if (t.dataset.opt) { var k = t.dataset.opt; S.set[k] = t.type === 'checkbox' ? t.checked : k === 'labelStart' ? Math.max(1, +t.value || 1) : t.value; saveSet(); render(); }
   else if (t.dataset.opt2 === 'selOnly') { S.labelsSelOnly = t.checked; render(); }
 });
-$$('nav.tabs button').forEach(function (b) { b.addEventListener('click', function () { if (S.tab === b.dataset.tab && b.dataset.tab === 'rooms') S.roomUid = null; S.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }); });
+$('#homeBtn').addEventListener('click', function () { S.tab = 'dash'; S.roomUid = null; render(); window.scrollTo(0, 0); });
+$$('nav.tabs button').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.tab === 'rooms') S.roomUid = null; S.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }); });
 ['#projSelWide', '#projSelNarrow'].forEach(function (s) {
   $(s).addEventListener('change', function (e) {
     var v = e.target.value;
