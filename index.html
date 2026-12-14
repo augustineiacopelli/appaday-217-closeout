@@ -909,6 +909,25 @@ function blobToB64(b) { return new Promise(function (res) { var r = new FileRead
 
 /* ---------- sheets ---------- */
 var sheets = [];
+/* iOS 26 home screen apps can keep a stale viewport after the keyboard, camera or photo picker closes,
+   which pushes the bottom tabs off screen. Hiding and showing the body makes WebKit measure again. */
+var vpMax = window.innerHeight;
+function healViewport() {
+  var y = window.scrollY, b = document.body;
+  b.style.display = 'none'; void b.offsetHeight; b.style.display = '';
+  window.scrollTo(0, y);
+  vpMax = Math.max(vpMax, window.innerHeight);
+}
+function healSoon() { setTimeout(healViewport, 160); setTimeout(healViewport, 600); }
+document.addEventListener('focusout', function (e) { var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) healSoon(); });
+document.addEventListener('change', function (e) { if (e.target && e.target.type === 'file') healSoon(); }, true);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) healSoon(); });
+window.addEventListener('pageshow', healSoon);
+window.addEventListener('orientationchange', healSoon);
+if (window.visualViewport) visualViewport.addEventListener('resize', function () {
+  if (window.innerHeight > vpMax) vpMax = window.innerHeight;
+  if (visualViewport.offsetTop > 0 && !document.activeElement.matches('input,textarea,select')) healSoon();
+});
 function openSheet(title, body, foot, opts) {
   opts = opts || {};
   var ov = document.createElement('div');
