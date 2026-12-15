@@ -14,7 +14,7 @@ Portfolio: https://augustineiacopelli.github.io/appaday/
 5. Review tab: uncertain fields are tinted amber with Claude's confidence. Fix or Confirm each one; Confirm all (or Enter on a desktop) moves to the next item. Merge handles duplicates.
 6. Print tab: choose a report and filters, then Print or save as PDF.
 
-Getting around: the Rooms tab always opens the full room list, from any tab. Inside a room, **All rooms** goes back to the list, the room picker jumps straight to another room, and the arrows step to the previous or next room. Tapping the Closeout name returns to the Dashboard.
+Getting around: the section tabs (Dashboard, Rooms, Review, Items, Print) sit at the top, under the project picker, so they stay on screen on every iPhone. The Rooms tab always opens the full room list, from any tab. Inside a room, **All rooms** goes back to the list, the room picker jumps straight to another room, and the arrows step to the previous or next room. Tapping the Closeout name returns to the Dashboard.
 
 Items can also be added by hand (Add item) or by scanning an existing tag. Every feature except AI capture works without an API key.
 
