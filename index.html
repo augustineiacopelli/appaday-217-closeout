@@ -61,6 +61,8 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(246,243,238,.94);bac
 @media (prefers-reduced-motion:reduce){.syncdot.busy{animation:none}}
 
 main{flex:1;padding:1rem 0 1.5rem}
+html.ios-app footer.foot{padding-bottom:calc(45vh + env(safe-area-inset-bottom))}
+html.ios-app .overlay{padding-bottom:calc(45vh + 60vh)}
 footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:1rem 0 calc(1rem + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 nav.tabs{background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center}
 nav.tabs .in{display:flex;width:100%;max-width:640px}
@@ -914,6 +916,8 @@ var sheets = [];
 /* iOS 26 home screen apps can keep a stale viewport after the keyboard, camera or photo picker closes,
    which pushes the bottom tabs off screen. Hiding and showing the body makes WebKit measure again. */
 var vpMax = window.innerHeight;
+/* On iPhone home screen apps the bottom band of the screen can be hidden by that stale viewport, so leave room to scroll past it. */
+if (window.navigator.standalone === true || (/iPhone|iPad|iPod/.test(navigator.userAgent) && window.matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('ios-app');
 function healViewport() {
   var y = window.scrollY, b = document.body;
   b.style.display = 'none'; void b.offsetHeight; b.style.display = '';
