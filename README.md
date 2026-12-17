@@ -16,6 +16,8 @@ Portfolio: https://augustineiacopelli.github.io/appaday/
 
 Getting around: the section tabs (Dashboard, Rooms, Review, Items, Print) sit at the top, under the project picker, so they stay on screen on every iPhone. The Rooms tab always opens the full room list, from any tab. Inside a room, **All rooms** goes back to the list, the room picker jumps straight to another room, and the arrows step to the previous or next room. Tapping the Closeout name returns to the Dashboard.
 
+On iPhone and iPad, forms such as the item editor open as their own full page instead of a floating layer, with Close and Cancel to go back. That keeps the field you tap visible above the keyboard. Tapping the blank area below a form does not close it there, so a stray tap cannot throw away edits.
+
 Items can also be added by hand (Add item) or by scanning an existing tag. Every feature except AI capture works without an API key.
 
 ## What is tracked

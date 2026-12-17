@@ -63,6 +63,11 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(246,243,238,.94);bac
 main{flex:1;padding:1rem 0 1.5rem}
 html.ios-app footer.foot{padding-bottom:calc(45vh + env(safe-area-inset-bottom))}
 html.ios-app .overlay{padding-bottom:calc(45vh + 60vh)}
+/* iPhone and iPad: sheets are laid out as the page itself, not a fixed layer, so Safari's own scroll-to-focused-field works and nothing can jump to the bottom when the keyboard opens. */
+html.sheet-flow.sheet-open header.top,html.sheet-flow.sheet-open main,html.sheet-flow.sheet-open footer.foot{display:none}
+html.sheet-flow .overlay{position:static;inset:auto;background:var(--bg);overflow:visible;min-height:100vh;padding:calc(env(safe-area-inset-top) + .6rem) .4rem calc(45vh + env(safe-area-inset-bottom))}
+html.sheet-flow .overlay.under{display:none}
+html.sheet-flow .sheet{box-shadow:none;border:1px solid var(--line)}
 footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:1rem 0 calc(1rem + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 nav.tabs{background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center}
 nav.tabs .in{display:flex;width:100%;max-width:640px}
@@ -264,7 +269,7 @@ table.t td.n,table.t th.n{text-align:right}
 
 <main><div class="wrap" id="view"></div></main>
 
-<footer class="foot"><div class="wrap">Closeout is app 217 of <a href="https://augustineiacopelli.github.io/appaday/">AppADay</a>, one app a day. Photos stay on the device that took them.</div></footer>
+<footer class="foot"><div class="wrap">Closeout is app 217 of <a href="https://augustineiacopelli.github.io/appaday/">AppADay</a>, one app a day. Photos stay on the device that took them.<br><span class="small">Version 2026-12-16.1</span></div></footer>
 
 
 
@@ -918,7 +923,13 @@ var sheets = [];
 var vpMax = window.innerHeight;
 /* On iPhone home screen apps the bottom band of the screen can be hidden by that stale viewport, so leave room to scroll past it. */
 if (window.navigator.standalone === true || (/iPhone|iPad|iPod/.test(navigator.userAgent) && window.matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('ios-app');
+var sheetFlow = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (sheetFlow) document.documentElement.classList.add('sheet-flow');
+var pageY = 0;
 function healViewport() {
+  /* Never reflow while a field has focus: that blurs it and throws the page to the bottom on iPhone. */
+  var ae = document.activeElement;
+  if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
   var y = window.scrollY, b = document.body;
   b.style.display = 'none'; void b.offsetHeight; b.style.display = '';
   window.scrollTo(0, y);
@@ -940,13 +951,28 @@ function openSheet(title, body, foot, opts) {
   ov.className = 'overlay';
   ov.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sh"><h2>' + esc(title) + '</h2>' +
     (opts.noClose ? '' : '<button class="icon-btn" data-close aria-label="Close">&times;</button>') + '</div><div class="sb">' + body + '</div>' + (foot ? '<div class="foot">' + foot + '</div>' : '') + '</div>';
+  if (sheetFlow) {
+    var top = sheets[sheets.length - 1];
+    if (top) { top.y = window.scrollY; top.el.classList.add('under'); } else pageY = window.scrollY;
+    document.documentElement.classList.add('sheet-open');
+  }
   document.body.appendChild(ov);
+  if (sheetFlow) window.scrollTo(0, 0);
   var api = {
     el: ov, onclose: null,
-    close: function () { detach(ov); var i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1); if (api.onclose) api.onclose(); }
+    close: function () {
+      var wasTop = sheets[sheets.length - 1] === api;
+      detach(ov); var i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1);
+      if (sheetFlow && wasTop) {
+        var nt = sheets[sheets.length - 1];
+        if (nt) { nt.el.classList.remove('under'); window.scrollTo(0, nt.y || 0); }
+        else { document.documentElement.classList.remove('sheet-open'); window.scrollTo(0, pageY); }
+      }
+      if (api.onclose) api.onclose();
+    }
   };
   ov.addEventListener('click', function (e) {
-    if (e.target === ov && !opts.noClose) api.close();
+    if (e.target === ov && !opts.noClose && !sheetFlow) api.close();
     if (e.target.closest('[data-close]')) api.close();
   });
   sheets.push(api);
@@ -2289,7 +2315,7 @@ if (!project() && projects().length) { S.set.project = projects()[0].uid; saveSe
 render();
 Sync.init();
 if (!S.set.initials) firstRun();
-window.__closeout = { S: S, C: C, render: render, Sync: Sync };
+window.__closeout = { S: S, C: C, render: render, Sync: Sync, sheets: sheets, openSheet: openSheet, openEditor: openEditor, askConfirm: askConfirm };
 })();
 </script>
 </body>
