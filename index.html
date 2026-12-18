@@ -269,7 +269,7 @@ table.t td.n,table.t th.n{text-align:right}
 
 <main><div class="wrap" id="view"></div></main>
 
-<footer class="foot"><div class="wrap">Closeout is app 217 of <a href="https://augustineiacopelli.github.io/appaday/">AppADay</a>, one app a day. Photos stay on the device that took them.<br><span class="small">Version 2026-12-16.1</span></div></footer>
+<footer class="foot"><div class="wrap">Closeout is app 217 of <a href="https://augustineiacopelli.github.io/appaday/">AppADay</a>, one app a day. Photos stay on the device that took them.<br><span class="small">Version 2026-12-18.1</span></div></footer>
 
 
 
@@ -796,7 +796,7 @@ function todayStr() { var d = new Date(); return d.getFullYear() + '-' + ('0' + 
 
 /* ---------- state ---------- */
 var S = {
-  doc: lsGet(LS_DOC, null) || C.emptyDoc(),
+  doc: C.emptyDoc(),
   set: lsGet(LS_SET, {}),
   meta: lsGet(LS_META, {}),
   tab: 'dash', roomUid: null, q: '', f: {}, shown: PAGE, sel: {}, revUid: null, printReport: 'transfer', pf: {}
@@ -807,7 +807,34 @@ if (!S.doc.projects) S.doc = C.emptyDoc();
 if (!S.meta.counter) S.meta.counter = 0;
 function saveSet() { lsSet(LS_SET, S.set); }
 function saveMeta() { lsSet(LS_META, S.meta); }
-function persist() { lsSet(LS_DOC, S.doc); }
+/* The ledger lives in IndexedDB. localStorage holds only about 5 MB for the whole augustineiacopelli.github.io
+   origin (every AppADay app shares it), and a project with a few hundred thumbnails fills that. */
+var docReady = false, docInIdb = true;
+function persist() {
+  if (!docReady) return;
+  if (!docInIdb) { lsSet(LS_DOC, S.doc); return; }
+  DB.put('kv', S.doc, 'doc').catch(function (e) {
+    docInIdb = false;
+    if (!lsSet(LS_DOC, S.doc)) toast('Could not save on this device: ' + ((e && e.name) || 'storage error') + '. Export a JSON backup from Settings.', 8000);
+  });
+}
+function loadDoc() {
+  var legacy = lsGet(LS_DOC, null);
+  return DB.getStrict('kv', 'doc').then(function (d) {
+    if (d && d.projects) { S.doc = d; if (legacy) { try { localStorage.removeItem(LS_DOC); } catch (e) {} } return; }
+    if (legacy && legacy.projects) {
+      S.doc = legacy;
+      return DB.put('kv', S.doc, 'doc').then(function () { try { localStorage.removeItem(LS_DOC); } catch (e) {} });
+    }
+  }).catch(function () {
+    docInIdb = false;
+    if (legacy && legacy.projects) S.doc = legacy;
+  }).then(function () {
+    if (!S.doc || !S.doc.projects) S.doc = C.emptyDoc();
+    docReady = true;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  });
+}
 function changed() { persist(); if (window.Sync) Sync.dirty(); render(); }
 function touch(r) { r.updatedAt = now(); r.updatedBy = S.set.initials || '?'; return r; }
 
@@ -848,9 +875,10 @@ var DB = (function () {
     if (dbp) return dbp;
     dbp = new Promise(function (res, rej) {
       if (!window.indexedDB) return rej(new Error('no indexedDB'));
-      var r = indexedDB.open('appaday-217-closeout', 1);
-      r.onupgradeneeded = function () { var d = r.result; if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos'); if (!d.objectStoreNames.contains('captures')) d.createObjectStore('captures', { keyPath: 'uid' }); };
-      r.onsuccess = function () { res(r.result); };
+      var r = indexedDB.open('appaday-217-closeout', 2);
+      r.onupgradeneeded = function () { var d = r.result; if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos'); if (!d.objectStoreNames.contains('captures')) d.createObjectStore('captures', { keyPath: 'uid' }); if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); };
+      r.onblocked = function () { toast('Close Closeout in your other tabs, then reload.', 8000); };
+      r.onsuccess = function () { var d = r.result; d.onversionchange = function () { d.close(); dbp = null; }; res(d); };
       r.onerror = function () { rej(r.error); };
     });
     return dbp;
@@ -868,6 +896,7 @@ var DB = (function () {
   return {
     put: function (store, val, key) { return tx(store, 'readwrite', function (s) { return key === undefined ? s.put(val) : s.put(val, key); }); },
     get: function (store, key) { return tx(store, 'readonly', function (s) { return s.get(key); }).catch(function () { return undefined; }); },
+    getStrict: function (store, key) { return tx(store, 'readonly', function (s) { return s.get(key); }); },
     del: function (store, key) { return tx(store, 'readwrite', function (s) { return s['delete'](key); }).catch(function () {}); },
     all: function (store) { return tx(store, 'readonly', function (s) { return s.getAll(); }).catch(function () { return []; }); }
   };
@@ -2311,11 +2340,13 @@ function firstRun() {
   sh.el.querySelector('[data-ok]').onclick = go;
   $('#frIni', sh.el).onkeydown = function (e) { if (e.key === 'Enter') go(); };
 }
-if (!project() && projects().length) { S.set.project = projects()[0].uid; saveSet(); }
-render();
-Sync.init();
-if (!S.set.initials) firstRun();
-window.__closeout = { S: S, C: C, render: render, Sync: Sync, sheets: sheets, openSheet: openSheet, openEditor: openEditor, askConfirm: askConfirm };
+window.__closeoutReady = loadDoc().then(function () {
+  if (!project() && projects().length) { S.set.project = projects()[0].uid; saveSet(); }
+  render();
+  Sync.init();
+  if (!S.set.initials) firstRun();
+});
+window.__closeout = { S: S, C: C, render: render, persist: persist, Sync: Sync, sheets: sheets, openSheet: openSheet, openEditor: openEditor, askConfirm: askConfirm };
 })();
 </script>
 </body>
